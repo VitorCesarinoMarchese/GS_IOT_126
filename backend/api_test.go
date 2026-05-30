@@ -2,7 +2,6 @@ package backend_test
 
 import (
 	"bytes"
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -308,5 +307,3 @@ func countMap(items []countDTO) map[string]int {
 	}
 	return out
 }
-
-var _ *sql.DB
