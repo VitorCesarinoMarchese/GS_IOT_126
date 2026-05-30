@@ -1,0 +1,26 @@
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
+
+# Go
+backend/bin/
+backend/*.db
+backend/*.db-*
+backend/coverage.out
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+vision/snapshots/*.jpg
+vision/snapshots/*.png
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Logs
+*.log
