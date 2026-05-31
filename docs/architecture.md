@@ -6,7 +6,7 @@ Ambientes isolados e extremos podem ter risco elevado quando sinais visuais de f
 
 ## Solução proposta
 
-O protótipo captura frames, classifica a cena com Roboflow nas classes `Fire`, `Smoke`, `None` e `Smoke and Fire`, calcula métricas explicáveis com OpenCV, armazena eventos em SQLite por meio de uma API REST em Go e visualiza a telemetria em um dashboard React com identidade de central de missão.
+O protótipo captura frames, lê scores brutos do Roboflow para `Fire`, `Smoke`, `None` e `Smoke and Fire`, aplica suavização temporal e confirmação de estabilidade, calcula métricas explicáveis com OpenCV, armazena eventos em SQLite por meio de uma API REST em Go e visualiza a telemetria em um dashboard React com identidade de central de missão.
 
 ## Tecnologias
 
@@ -19,7 +19,7 @@ O protótipo captura frames, classifica a cena com Roboflow nas classes `Fire`, 
 ```txt
 Webcam/vídeo
   -> módulo de visão em Python
-  -> classificação Roboflow + métricas OpenCV
+  -> scores Roboflow + decisão temporal + métricas OpenCV
   -> POST /api/vision/detections
   -> validação no backend Go
   -> tabela SQLite hazard_detections
@@ -29,7 +29,8 @@ Webcam/vídeo
 ## Componentes principais
 
 - `vision/src/main.py`: inicia o scan de segurança por visão computacional.
-- `vision/src/roboflow_client.py`: envia frames codificados para o Roboflow.
+- `vision/src/roboflow_client.py`: envia frames codificados para o Roboflow e extrai confidências de fumaça/fogo.
+- `vision/src/decision.py`: aplica limiares, suavização temporal e confirmação de estabilidade para evitar falso positivo em webcam comum.
 - `vision/src/opencv_metrics.py`: calcula brilho, contraste, desfoque, smoke score, fire score, red/orange ratio e densidade de bordas.
 - `backend/internal/handlers`: endpoints REST.
 - `backend/internal/services`: persistência SQLite e resumos.

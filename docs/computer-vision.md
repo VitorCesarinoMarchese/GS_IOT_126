@@ -9,10 +9,12 @@
 1. Captura o frame.
 2. Calcula métricas explicáveis com OpenCV.
 3. Envia o frame ao Roboflow para classificação principal.
-4. Combina a classe do Roboflow com as métricas do OpenCV.
-5. Monta o payload para o backend.
-6. Envia uma detecção a cada intervalo configurado, ou imediatamente em caso de alto risco.
-7. Salva um snapshot quando o risco é alto e a opção está habilitada.
+4. Extrai scores brutos de fumaça e fogo do Roboflow.
+5. Aplica suavização temporal e limiares mais rígidos em `vision/src/decision.py`.
+6. Confirma alertas altos apenas quando a classificação fica estável por múltiplos frames.
+7. Monta o payload para o backend.
+8. Envia uma detecção a cada intervalo configurado, ou imediatamente em caso de alto risco confirmado.
+9. Salva um snapshot quando o risco alto confirmado é enviado e a opção está habilitada.
 
 ## Classes de classificação
 
@@ -40,23 +42,39 @@ Interpretação:
 - Baixo contraste, poucas bordas e muitos pixels acinzentados podem indicar fumaça.
 - Alto smoke score indica maior probabilidade visual de fumaça ou névoa densa.
 
-## Sanity check OpenCV + Roboflow
+## Camada de decisão segura
 
-O Roboflow continua sendo o classificador principal, mas o módulo aplica uma checagem simples para evitar falso positivo de fogo em webcam comum:
+O Roboflow continua sendo a fonte principal de IA, mas a classe retornada não vira alerta diretamente. O módulo lê scores brutos de fumaça e fogo, trata esses valores como sinais e aplica limiares mais conservadores:
 
-- Se o Roboflow retornar `Fire` e o `fireScore` do OpenCV for menor que `10`, a classe enviada vira `None`.
-- Se o Roboflow retornar `Smoke and Fire` e o `fireScore` for menor que `10`, a parte de fogo é removida: vira `Smoke` quando `smokeScore >= 45`, ou `None` quando não há evidência visual suficiente.
+- Se `max(smoke, fire) < 60`: `None` / `low`.
+- Se `fire >= 80` ou `smoke >= 85`: `Smoke and Fire` / `critical` internamente.
+- Se `fire >= 65` e `smoke >= 70`: `Smoke and Fire` / `high`.
+- Se `fire >= 65`: `Fire` / `high`.
+- Se `smoke >= 70`: `Smoke` / `medium`.
+- Caso contrário: `None` / `low`.
 
-Essa regra evita marcar uma pessoa, mão ou objeto desfocado como fogo quando não há pixels vermelho/laranja compatíveis com chama.
+Como o contrato REST atual aceita apenas `low`, `medium` e `high`, o risco interno `critical` é enviado ao backend como `high`.
+
+## Suavização temporal e estabilidade
+
+`vision/src/decision.py` mantém uma janela móvel de 10 frames para suavizar os scores brutos de fumaça e fogo. A classificação usa os valores suavizados, reduzindo picos isolados.
+
+Alertas `high` ou `critical` só são liberados quando a mesma classificação arriscada aparece pelo menos 3 vezes nos últimos 5 frames processados. Antes disso, o resultado final enviado permanece `None` / `low`.
+
+Exemplo de log de depuração:
+
+```txt
+[LunarFire Watch] raw smoke=44.91 fire=12.59 smooth_smoke=43.80 smooth_fire=14.20 classified=None low sent=None low
+```
 
 ## Modelo de risco
 
-O risco alto tem prioridade sobre os demais.
+O risco alto confirmado tem prioridade sobre os demais.
 
-- `None`: risco `low`, salvo se métricas indicarem perigo visual claro.
+- `None`: risco `low`.
 - `Smoke`: risco `medium`.
-- `Fire`: risco `high`.
-- `Smoke and Fire`: risco `high`.
+- `Fire`: risco `high` após estabilidade.
+- `Smoke and Fire`: risco `high` após estabilidade.
 
 ## Fallback
 

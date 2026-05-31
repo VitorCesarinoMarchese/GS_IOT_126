@@ -17,7 +17,7 @@ O modelo pode ser treinado especificamente para o projeto ou selecionado no Robo
 export ROBOFLOW_API_KEY="sua-chave"
 export ROBOFLOW_MODEL_ID="seu-projeto-ou-modelo"
 export ROBOFLOW_MODEL_VERSION="1"
-export ROBOFLOW_INFERENCE_URL="https://detect.roboflow.com"
+export ROBOFLOW_INFERENCE_URL="https://classify.roboflow.com"
 ```
 
 Nenhum segredo é hardcoded no código. Valores ausentes são informados claramente na inicialização.
@@ -36,4 +36,6 @@ Nenhum segredo é hardcoded no código. Valores ausentes são informados clarame
 
 O cliente aceita formatos comuns de resposta de classificação do Roboflow, incluindo `top`, `class`, dicionário de predictions ou array de predictions com valores de confiança.
 
-O classificador normaliza variações simples de texto, como `fire`, `Smoke`, `smoke_and_fire` e `Smoke and Fire`.
+O parser extrai scores de fumaça e fogo a partir das classes `Smoke`, `Fire` e `Smoke and Fire`. A classe `Smoke and Fire` contribui para os dois sinais. Quando a resposta tem apenas `top` e `confidence`, o confidence da classe superior é usado como sinal bruto correspondente.
+
+O classificador normaliza variações simples de texto, como `fire`, `Smoke`, `smoke_and_fire` e `Smoke and Fire`. Esses scores passam por suavização temporal e confirmação de estabilidade antes de virarem alerta no backend.
