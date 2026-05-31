@@ -7,7 +7,7 @@ Apresentar o LunarFire Watch como um protótipo simples de central de missão pa
 ## Roteiro sugerido
 
 1. Iniciar o backend.
-2. Iniciar o dashboard React.
+2. Iniciar o dashboard React e abrir uma das rotas de design disponíveis.
 3. Configurar as credenciais do Roboflow.
 4. Executar o módulo de visão com webcam ou arquivo de vídeo.
 5. Mostrar a atualização da classe de perigo (`Fire`, `Smoke`, `None`, `Smoke and Fire`) e do nível de risco.
@@ -15,11 +15,21 @@ Apresentar o LunarFire Watch como um protótipo simples de central de missão pa
 7. Simular ou demonstrar cenas com fumaça, fogo, ambos ou nenhuma ameaça.
 8. Mostrar o alerta de alto risco e o caminho do snapshot, quando disponível.
 9. Usar o filtro por período.
-10. Mostrar gráficos históricos, resumo de risco, resumo por classe e tabela de detecções.
+10. Comparar os quatro layouts do frontend e escolher o mais claro para a apresentação.
+11. Mostrar gráficos históricos, resumo de risco, resumo por classe e tabela de detecções.
+
+## Rotas alternativas do dashboard
+
+- `/designs/mission-control` — layout principal, com visão geral equilibrada.
+- `/designs/habitat-ops` — layout operacional, com cards críticos na lateral.
+- `/designs/orbital-radar` — layout com destaque central para status de perigo.
+- `/designs/emergency-wall` — layout de alto contraste para alerta emergencial.
+
+Todos usam vermelho como cor primária.
 
 ## Placeholders de screenshots
 
-- `docs/screenshots/dashboard-overview.png` — visão geral do Mission Control Fire Safety Dashboard.
+- `docs/screenshots/dashboard-overview.png` — visão geral do layout escolhido.
 - `docs/screenshots/latest-detection.png` — cards da última detecção.
 - `docs/screenshots/charts.png` — histórico de fire score, smoke score, brilho, contraste e confiança.
 - `docs/screenshots/high-risk-snapshot.png` — snapshot de alto risco com fogo/fumaça.

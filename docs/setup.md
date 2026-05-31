@@ -67,6 +67,17 @@ export VITE_API_BASE_URL=http://localhost:8080
 
 Abra a URL do Vite no navegador e use o filtro por período para atualizar gráficos e resumos.
 
+Rotas de layout disponíveis para escolher o visual final do dashboard:
+
+```txt
+/designs/mission-control
+/designs/habitat-ops
+/designs/orbital-radar
+/designs/emergency-wall
+```
+
+A cor primária do frontend é vermelho, alinhada ao tema de alerta de fogo/fumaça.
+
 ## Rodar todas as verificações locais
 
 ```sh

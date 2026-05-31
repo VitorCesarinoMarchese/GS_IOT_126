@@ -5,7 +5,7 @@ Protótipo de visão computacional para detecção de **fogo e fumaça** em ambi
 - Classificação por IA com Roboflow (`Fire`, `Smoke`, `None`, `Smoke and Fire`)
 - Métricas explicáveis com OpenCV
 - Backend em Go + Gin + SQLite + Goose
-- Dashboard Mission Control em React
+- Dashboard Mission Control em React com 4 alternativas de layout
 - Gráficos históricos, filtro por período, resumos e suporte a snapshots de alto risco
 
-Veja `docs/setup.md` para executar o projeto.
+Veja `docs/setup.md` para executar o projeto. Rotas de design: `/designs/mission-control`, `/designs/habitat-ops`, `/designs/orbital-radar` e `/designs/emergency-wall`.
