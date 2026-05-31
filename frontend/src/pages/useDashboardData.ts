@@ -4,7 +4,6 @@ import { daysAgoISODate, todayISODate } from '../lib/formatters';
 import type { CountSummary, Detection, MetricsSummary, Period } from '../lib/types';
 import {
   fetchDetections,
-  fetchLatestDetection,
   fetchMetricsSummary,
   fetchRiskSummary,
   fetchStatusSummary,
@@ -37,14 +36,14 @@ export function useDashboardData(): DashboardData {
     setLoading(true);
     setError(null);
     try {
-      const [latestDetection, detectionRows, riskRows, statusRows, metrics] = await Promise.all([
-        fetchLatestDetection(),
+      const [allDetections, detectionRows, riskRows, statusRows, metrics] = await Promise.all([
+        fetchDetections({ from: '', to: '' }),
         fetchDetections(selectedPeriod),
         fetchRiskSummary(selectedPeriod),
         fetchStatusSummary(selectedPeriod),
         fetchMetricsSummary(selectedPeriod),
       ]);
-      setLatest(latestDetection);
+      setLatest(allDetections[0] ?? null);
       setDetections(detectionRows);
       setRiskSummary(riskRows);
       setStatusSummary(statusRows);

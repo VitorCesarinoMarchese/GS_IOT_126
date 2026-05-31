@@ -2,14 +2,6 @@ import type { ApiResponse, CountSummary, Detection, MetricsSummary, Period } fro
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080';
 
-export async function fetchLatestDetection(): Promise<Detection | null> {
-  const response = await fetch(`${API_BASE_URL}/api/vision/detections/latest`);
-  if (response.status === 404) {
-    return null;
-  }
-  return unwrap<Detection>(response);
-}
-
 export async function fetchDetections(period: Period): Promise<Detection[]> {
   return unwrap<Detection[]>(await fetch(`${API_BASE_URL}/api/vision/detections${periodQuery(period)}`));
 }

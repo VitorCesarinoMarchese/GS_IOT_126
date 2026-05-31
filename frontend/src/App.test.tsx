@@ -36,7 +36,7 @@ const metrics: MetricsSummary = {
 function mockDashboardApi() {
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.includes('/latest')) return jsonResponse({ data: detection });
+    if (url.includes('/latest')) throw new Error('latest endpoint should not be called by the frontend');
     if (url.includes('/risk-summary')) return jsonResponse({ data: [{ key: 'high', riskLevel: 'high', count: 1 }] });
     if (url.includes('/status-summary')) return jsonResponse({ data: [{ key: 'Smoke and Fire', hazardStatus: 'Smoke and Fire', count: 1 }] });
     if (url.includes('/metrics-summary')) return jsonResponse({ data: metrics });
@@ -95,6 +95,12 @@ describe('App dashboard design routes', () => {
     renderPath('/designs/mission-control');
 
     expect(screen.getByRole('link', { name: /Mission Control/i })).toHaveClass('bg-red-500');
+  });
+
+  it('does not call the latest endpoint directly', () => {
+    renderPath('/designs/orbital-radar');
+
+    expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining('/api/vision/detections/latest'));
   });
 
   it('renders animated skeletons while Orbital Radar telemetry loads', () => {

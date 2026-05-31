@@ -1,6 +1,5 @@
 export {
   fetchDetections,
-  fetchLatestDetection,
   fetchMetricsSummary,
   fetchRiskSummary,
   fetchStatusSummary,
