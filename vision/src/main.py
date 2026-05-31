@@ -13,7 +13,7 @@ from src.detector import VisionDetector
 def main() -> None:
     config = AppConfig.from_env()
     if not config.roboflow.is_complete():
-        print(f"[LunarDust Detector] {config.roboflow.missing_message()}")
+        print(f"[LunarFire Watch] {config.roboflow.missing_message()}")
         if not config.allow_opencv_fallback:
             raise SystemExit("Roboflow configuration is required when ALLOW_OPENCV_FALLBACK=false")
 
@@ -21,7 +21,7 @@ def main() -> None:
     try:
         detector.run()
     except KeyboardInterrupt:
-        print("\n[LunarDust Detector] mission scan stopped by operator")
+        print("\n[LunarFire Watch] mission scan stopped by operator")
 
 
 if __name__ == "__main__":

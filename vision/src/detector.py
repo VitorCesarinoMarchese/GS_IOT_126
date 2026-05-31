@@ -1,4 +1,4 @@
-"""Processing loop for LunarDust Detector."""
+"""Loop de processamento do LunarFire Watch."""
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class VisionDetector:
         except MissingRoboflowConfig as exc:
             if not config.allow_opencv_fallback:
                 raise
-            print(f"[LunarDust Detector] {exc}. Using OpenCV fallback until Roboflow is configured.")
+            print(f"[LunarFire Watch] {exc}. Using OpenCV fallback until Roboflow is configured.")
 
     def process_frame(self, frame) -> tuple[dict, str | None]:
         metrics = calculate_metrics(frame)
@@ -41,7 +41,7 @@ class VisionDetector:
             except Exception as exc:  # graceful temporary fallback for demos
                 if not self.config.allow_opencv_fallback:
                     raise
-                print(f"[LunarDust Detector] Roboflow unavailable: {exc}. Using OpenCV fallback.")
+                print(f"[LunarFire Watch] Roboflow unavailable: {exc}. Using OpenCV fallback.")
 
         result = classify_detection(prediction, metrics) if prediction else classify_with_heuristics(metrics)
         image_path = None
@@ -70,16 +70,17 @@ class VisionDetector:
         self.sender.send(payload)
         self.mark_sent()
         print(
-            "[LunarDust Detector] sent",
-            payload["visibilityStatus"],
+            "[LunarFire Watch] sent",
+            payload["hazardStatus"],
             payload["riskLevel"],
-            f"dust={payload['dustScore']}",
+            f"smoke={payload['smokeScore']}",
+            f"fire={payload['fireScore']}",
         )
 
     def save_snapshot(self, frame) -> str:
         self.config.snapshot_dir.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d-%H%M%S")
-        filename = f"high-risk-{timestamp}.jpg"
+        filename = f"high-risk-fire-smoke-{timestamp}.jpg"
         path = self.config.snapshot_dir / filename
         cv2.imwrite(str(path), frame)
         return str(Path(self.config.snapshot_dir.name) / filename)
@@ -89,7 +90,7 @@ class VisionDetector:
             while True:
                 frame = capture.read()
                 if frame is None:
-                    print("[LunarDust Detector] no more frames from source")
+                    print("[LunarFire Watch] no more frames from source")
                     break
 
                 payload, _ = self.process_frame(frame)

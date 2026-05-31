@@ -1,1 +1,1 @@
-"""LunarDust Detector computer vision package."""
+"""LunarFire Watch computer vision package."""

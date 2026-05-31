@@ -1,4 +1,4 @@
-"""Backend payload builder for detection events."""
+"""Monta payloads para eventos de fogo/fumaça enviados ao backend."""
 
 from __future__ import annotations
 
@@ -23,13 +23,15 @@ def build_detection_payload(
     metrics = result.metrics
     payload: dict[str, Any] = {
         "deviceId": device_id,
-        "visibilityStatus": result.visibility_status,
+        "hazardStatus": result.hazard_status,
         "riskLevel": result.risk_level,
         "confidence": result.confidence,
         "brightness": metrics.brightness,
         "contrast": metrics.contrast,
         "blurScore": metrics.blur_score,
-        "dustScore": metrics.dust_score,
+        "smokeScore": metrics.smoke_score,
+        "fireScore": metrics.fire_score,
+        "redOrangeRatio": metrics.red_orange_ratio,
         "edgeDensity": metrics.edge_density,
         "frameSource": frame_source,
         "modelProvider": result.model_provider,

@@ -1,4 +1,4 @@
-"""Environment configuration for the LunarDust Detector vision module."""
+"""Configuração por ambiente do módulo de visão LunarFire Watch."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ class AppConfig:
         parsed_source: str | int = int(capture_source) if capture_source.isdigit() else capture_source
         return cls(
             backend_url=os.getenv("BACKEND_URL", "http://localhost:8080"),
-            device_id=os.getenv("DEVICE_ID", "lunar-dust-camera-01"),
+            device_id=os.getenv("DEVICE_ID", "lunar-fire-camera-01"),
             frame_source=os.getenv("FRAME_SOURCE", "webcam"),
             capture_source=parsed_source,
             send_interval_seconds=float(os.getenv("SEND_INTERVAL_SECONDS", "3")),

@@ -1,9 +1,4 @@
-"""Roboflow hosted API client.
-
-This module intentionally keeps credentials in environment-driven config and never
-hardcodes secrets. It supports a configurable ROBOFLOW_INFERENCE_URL so the same
-code can call Roboflow hosted inference or a compatible local gateway.
-"""
+"""Cliente da API hospedada do Roboflow para classificação Fire/Smoke/None."""
 
 from __future__ import annotations
 
@@ -60,7 +55,7 @@ def parse_prediction(data: dict[str, Any]) -> RoboflowPrediction:
     """Parse common Roboflow classification response shapes."""
     if "top" in data:
         return RoboflowPrediction(
-            visibility_status=str(data["top"]),
+            hazard_status=str(data["top"]),
             confidence=float(data.get("confidence", data.get("top_confidence", 0.0))),
         )
 
@@ -80,7 +75,7 @@ def parse_prediction(data: dict[str, Any]) -> RoboflowPrediction:
     if isinstance(predictions, list) and predictions:
         best = max(predictions, key=lambda item: float(item.get("confidence", 0.0)))
         return RoboflowPrediction(
-            visibility_status=str(best.get("class", best.get("label", ""))),
+            hazard_status=str(best.get("class", best.get("label", ""))),
             confidence=float(best.get("confidence", 0.0)),
         )
 

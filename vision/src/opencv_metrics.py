@@ -1,13 +1,14 @@
-"""Explainable OpenCV metrics for LunarDust Detector.
+"""Métricas explicáveis com OpenCV para o LunarFire Watch.
 
-The formulas are intentionally simple for academic presentation:
-- brightness: average grayscale intensity (0 dark, 255 bright)
-- contrast: standard deviation of grayscale values
-- blur_score: variance of the Laplacian response
-- edge_density: percentage of Canny edge pixels
-- dust_score: 0-100 weighted risk estimate from low contrast, low edge density,
-  abnormal brightness, and blur. High brightness + low contrast can indicate haze;
-  low brightness can indicate low light; low edge density can indicate dust/smoke.
+As fórmulas são simples para facilitar a apresentação acadêmica:
+- brightness: média em escala de cinza (0 escuro, 255 claro)
+- contrast: desvio padrão dos pixels em escala de cinza
+- blur_score: variância do Laplaciano
+- edge_density: porcentagem de pixels de borda pelo Canny
+- red_orange_ratio: proporção de pixels vermelho/laranja em HSV
+- fire_score: risco visual de fogo baseado em cor vermelho/laranja e brilho
+- smoke_score: risco visual de fumaça baseado em baixo contraste, baixa densidade
+  de bordas, pixels acinzentados e desfoque
 """
 
 from __future__ import annotations
@@ -23,12 +24,14 @@ class VisionMetrics:
     brightness: float
     contrast: float
     blur_score: float
-    dust_score: float
+    smoke_score: float
+    fire_score: float
+    red_orange_ratio: float
     edge_density: float
 
 
 def calculate_metrics(frame: np.ndarray) -> VisionMetrics:
-    """Calculate explainable visibility metrics for a BGR or grayscale frame."""
+    """Calcula métricas explicáveis para um frame BGR ou em escala de cinza."""
     gray = to_gray(frame)
 
     brightness = float(np.mean(gray))
@@ -38,18 +41,26 @@ def calculate_metrics(frame: np.ndarray) -> VisionMetrics:
     edges = cv2.Canny(gray, 50, 150)
     edge_density = float(np.count_nonzero(edges) / edges.size)
 
-    dust_score = calculate_dust_score(
+    red_orange_ratio = calculate_red_orange_ratio(frame)
+    gray_haze_ratio = calculate_gray_haze_ratio(frame)
+    fire_score = calculate_fire_score(
         brightness=brightness,
+        red_orange_ratio=red_orange_ratio,
+    )
+    smoke_score = calculate_smoke_score(
         contrast=contrast,
         blur_score=blur_score,
         edge_density=edge_density,
+        gray_haze_ratio=gray_haze_ratio,
     )
 
     return VisionMetrics(
         brightness=round(brightness, 2),
         contrast=round(contrast, 2),
         blur_score=round(blur_score, 2),
-        dust_score=round(dust_score, 2),
+        smoke_score=round(smoke_score, 2),
+        fire_score=round(fire_score, 2),
+        red_orange_ratio=round(red_orange_ratio, 4),
         edge_density=round(edge_density, 4),
     )
 
@@ -62,34 +73,62 @@ def to_gray(frame: np.ndarray) -> np.ndarray:
     return cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
 
-def calculate_dust_score(
+def to_hsv(frame: np.ndarray) -> np.ndarray:
+    if len(frame.shape) == 2:
+        frame = cv2.cvtColor(frame, cv2.COLOR_GRAY2BGR)
+    return cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
+
+
+def calculate_red_orange_ratio(frame: np.ndarray) -> float:
+    """Calcula a proporção de pixels com cor típica de fogo."""
+    hsv = to_hsv(frame)
+    hue = hsv[:, :, 0]
+    saturation = hsv[:, :, 1]
+    value = hsv[:, :, 2]
+
+    red_orange_mask = (
+        (((hue <= 12) | ((hue >= 170) & (hue <= 180)) | ((hue >= 13) & (hue <= 35)))
+        & (saturation >= 80)
+        & (value >= 100))
+    )
+    return float(np.count_nonzero(red_orange_mask) / red_orange_mask.size)
+
+
+def calculate_gray_haze_ratio(frame: np.ndarray) -> float:
+    """Calcula a proporção de pixels acinzentados típicos de fumaça/névoa."""
+    hsv = to_hsv(frame)
+    saturation = hsv[:, :, 1]
+    value = hsv[:, :, 2]
+    gray_mask = (saturation <= 45) & (value >= 50) & (value <= 235)
+    return float(np.count_nonzero(gray_mask) / gray_mask.size)
+
+
+def calculate_fire_score(*, brightness: float, red_orange_ratio: float) -> float:
+    """Estima risco visual de fogo em escala 0-100."""
+    color_risk = clamp(red_orange_ratio / 0.20)
+    brightness_risk = clamp((brightness - 80.0) / 120.0)
+    score = 100.0 * color_risk * (0.85 + 0.15 * brightness_risk)
+    return clamp(score / 100.0) * 100.0
+
+
+def calculate_smoke_score(
     *,
-    brightness: float,
     contrast: float,
     blur_score: float,
     edge_density: float,
+    gray_haze_ratio: float,
 ) -> float:
-    """Estimate dust/haze/smoke risk from simple visual degradation signals.
-
-    The score is not a replacement for Roboflow. It explains why a frame may have
-    poor visibility and helps with the project presentation.
-    """
+    """Estima risco visual de fumaça em escala 0-100."""
     low_contrast_risk = clamp((60.0 - contrast) / 60.0)
     low_edge_risk = clamp((0.12 - edge_density) / 0.12)
     blur_risk = clamp((120.0 - blur_score) / 120.0)
-
-    if brightness < 45.0:
-        brightness_risk = clamp((45.0 - brightness) / 45.0)
-    elif brightness > 210.0:
-        brightness_risk = clamp((brightness - 210.0) / 45.0)
-    else:
-        brightness_risk = 0.0
+    haze_risk = clamp(gray_haze_ratio)
 
     score = 100.0 * (
-        0.35 * low_contrast_risk
-        + 0.25 * low_edge_risk
-        + 0.20 * blur_risk
-        + 0.20 * brightness_risk
+        0.25 * low_contrast_risk
+        + 0.20 * low_edge_risk
+        + 0.15 * blur_risk
+        + 0.40 * haze_risk
     )
     return clamp(score / 100.0) * 100.0
 

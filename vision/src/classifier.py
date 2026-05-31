@@ -1,4 +1,4 @@
-"""Combine Roboflow predictions with OpenCV metrics for risk classification."""
+"""Combina Roboflow com métricas OpenCV para classificar fogo/fumaça."""
 
 from __future__ import annotations
 
@@ -6,11 +6,16 @@ from dataclasses import dataclass
 
 from src.opencv_metrics import VisionMetrics
 
-ALLOWED_VISIBILITY_STATUSES = {
-    "clear",
-    "low_light",
-    "dusty_or_smoky",
-    "critical_visibility",
+HAZARD_FIRE = "Fire"
+HAZARD_SMOKE = "Smoke"
+HAZARD_NONE = "None"
+HAZARD_SMOKE_AND_FIRE = "Smoke and Fire"
+
+ALLOWED_HAZARD_STATUSES = {
+    HAZARD_FIRE,
+    HAZARD_SMOKE,
+    HAZARD_NONE,
+    HAZARD_SMOKE_AND_FIRE,
 }
 
 ALLOWED_RISK_LEVELS = {"low", "medium", "high"}
@@ -18,13 +23,13 @@ ALLOWED_RISK_LEVELS = {"low", "medium", "high"}
 
 @dataclass(frozen=True)
 class RoboflowPrediction:
-    visibility_status: str
+    hazard_status: str
     confidence: float
 
 
 @dataclass(frozen=True)
 class DetectionResult:
-    visibility_status: str
+    hazard_status: str
     risk_level: str
     confidence: float
     metrics: VisionMetrics
@@ -35,17 +40,18 @@ def classify_detection(
     prediction: RoboflowPrediction | None,
     metrics: VisionMetrics,
 ) -> DetectionResult:
-    """Use Roboflow as the primary classifier and OpenCV for risk explanation."""
-    if prediction and prediction.visibility_status in ALLOWED_VISIBILITY_STATUSES:
-        visibility_status = prediction.visibility_status
+    """Usa Roboflow como classificador principal e OpenCV para explicar risco."""
+    normalized_status = normalize_hazard_status(prediction.hazard_status) if prediction else None
+    if prediction and normalized_status in ALLOWED_HAZARD_STATUSES:
+        hazard_status = normalized_status
         confidence = normalize_confidence(prediction.confidence)
         provider = "roboflow"
     else:
         return classify_with_heuristics(metrics)
 
-    risk_level = determine_risk_level(visibility_status, confidence, metrics)
+    risk_level = determine_risk_level(hazard_status, metrics)
     return DetectionResult(
-        visibility_status=visibility_status,
+        hazard_status=hazard_status,
         risk_level=risk_level,
         confidence=confidence,
         metrics=metrics,
@@ -54,11 +60,11 @@ def classify_detection(
 
 
 def classify_with_heuristics(metrics: VisionMetrics) -> DetectionResult:
-    """Temporary fallback when Roboflow credentials or service are unavailable."""
-    visibility_status = heuristic_visibility_status(metrics)
-    risk_level = determine_risk_level(visibility_status, 0.0, metrics)
+    """Fallback temporário quando Roboflow não está configurado ou disponível."""
+    hazard_status = heuristic_hazard_status(metrics)
+    risk_level = determine_risk_level(hazard_status, metrics)
     return DetectionResult(
-        visibility_status=visibility_status,
+        hazard_status=hazard_status,
         risk_level=risk_level,
         confidence=0.0,
         metrics=metrics,
@@ -66,35 +72,40 @@ def classify_with_heuristics(metrics: VisionMetrics) -> DetectionResult:
     )
 
 
-def heuristic_visibility_status(metrics: VisionMetrics) -> str:
-    if metrics.dust_score >= 85.0 or metrics.brightness <= 25.0 or metrics.contrast <= 8.0:
-        return "critical_visibility"
-    if metrics.brightness < 45.0:
-        return "low_light"
-    if metrics.dust_score >= 45.0 or metrics.edge_density < 0.03 or metrics.contrast < 20.0:
-        return "dusty_or_smoky"
-    return "clear"
+def heuristic_hazard_status(metrics: VisionMetrics) -> str:
+    if metrics.fire_score >= 70.0 and metrics.smoke_score >= 45.0:
+        return HAZARD_SMOKE_AND_FIRE
+    if metrics.fire_score >= 70.0:
+        return HAZARD_FIRE
+    if metrics.smoke_score >= 45.0:
+        return HAZARD_SMOKE
+    return HAZARD_NONE
 
 
-def determine_risk_level(status: str, confidence: float, metrics: VisionMetrics) -> str:
-    """Return low, medium, or high; high risk always takes priority."""
-    if (
-        (status == "critical_visibility" and confidence >= 0.65)
-        or metrics.dust_score >= 80.0
-        or metrics.brightness <= 25.0
-        or metrics.contrast <= 8.0
-    ):
+def determine_risk_level(status: str, metrics: VisionMetrics) -> str:
+    """Retorna low, medium ou high; alto risco sempre tem prioridade."""
+    if status in {HAZARD_FIRE, HAZARD_SMOKE_AND_FIRE} or metrics.fire_score >= 70.0 or metrics.smoke_score >= 85.0:
         return "high"
 
-    if (
-        status in {"low_light", "dusty_or_smoky", "critical_visibility"}
-        or metrics.dust_score >= 40.0
-        or metrics.brightness < 60.0
-        or metrics.contrast < 25.0
-    ):
+    if status == HAZARD_SMOKE or metrics.smoke_score >= 45.0 or metrics.fire_score >= 35.0:
         return "medium"
 
     return "low"
+
+
+def normalize_hazard_status(value: str) -> str | None:
+    normalized = value.strip().lower().replace("_", " ").replace("-", " ")
+    normalized = " ".join(normalized.split())
+
+    if normalized == "fire":
+        return HAZARD_FIRE
+    if normalized == "smoke":
+        return HAZARD_SMOKE
+    if normalized in {"none", "normal", "no fire", "no smoke", "no fire or smoke"}:
+        return HAZARD_NONE
+    if normalized in {"smoke and fire", "fire and smoke", "smoke fire", "fire smoke"}:
+        return HAZARD_SMOKE_AND_FIRE
+    return None
 
 
 def normalize_confidence(value: float) -> float:
