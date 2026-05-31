@@ -8,7 +8,10 @@ import cv2
 class FrameCapture:
     def __init__(self, source: str | int = 0):
         self.source = source
-        self._capture = cv2.VideoCapture(source)
+        if isinstance(source, int):
+            self._capture = cv2.VideoCapture(source, cv2.CAP_V4L2)
+        else:
+            self._capture = cv2.VideoCapture(source)
         if not self._capture.isOpened():
             raise RuntimeError(f"could not open frame source: {source}")
 
