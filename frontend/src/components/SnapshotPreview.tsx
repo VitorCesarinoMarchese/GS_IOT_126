@@ -8,14 +8,14 @@ export function SnapshotPreview({ detection }: { detection: Detection | null }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Latest High Risk Snapshot</CardTitle>
+        <CardTitle>Latest High Risk Fire Snapshot</CardTitle>
       </CardHeader>
       <CardContent>
         {!imageUrl ? (
-          <p className="text-sm text-slate-400">No critical visibility snapshot has been reported yet.</p>
+          <p className="text-sm text-slate-400">Nenhum snapshot crítico de fogo/fumaça foi registrado ainda.</p>
         ) : (
           <figure className="space-y-3">
-            <img src={imageUrl} alt="High risk lunar surface visibility snapshot" className="max-h-80 w-full rounded-lg border border-slate-700 object-cover" />
+            <img src={imageUrl} alt="High risk fire and smoke snapshot" className="max-h-80 w-full rounded-lg border border-slate-700 object-cover" />
             <figcaption className="break-all text-xs text-slate-400">{detection?.imagePath}</figcaption>
           </figure>
         )}

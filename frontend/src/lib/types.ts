@@ -1,16 +1,18 @@
-export type VisibilityStatus = 'clear' | 'low_light' | 'dusty_or_smoky' | 'critical_visibility';
+export type HazardStatus = 'Fire' | 'Smoke' | 'None' | 'Smoke and Fire';
 export type RiskLevel = 'low' | 'medium' | 'high';
 
 export interface Detection {
   id: number;
   deviceId: string;
-  visibilityStatus: VisibilityStatus;
+  hazardStatus: HazardStatus;
   riskLevel: RiskLevel;
   confidence: number | null;
   brightness: number;
   contrast: number;
   blurScore: number | null;
-  dustScore: number;
+  smokeScore: number;
+  fireScore: number;
+  redOrangeRatio: number | null;
   edgeDensity: number | null;
   frameSource: string;
   modelProvider: string;
@@ -21,7 +23,7 @@ export interface Detection {
 export interface CountSummary {
   key: string;
   riskLevel?: RiskLevel;
-  visibilityStatus?: VisibilityStatus;
+  hazardStatus?: HazardStatus;
   count: number;
 }
 
@@ -29,7 +31,9 @@ export interface MetricsSummary {
   averageBrightness: number;
   averageContrast: number;
   averageBlurScore: number;
-  averageDustScore: number;
+  averageSmokeScore: number;
+  averageFireScore: number;
+  averageRedOrangeRatio: number;
   averageEdgeDensity: number;
   count: number;
 }

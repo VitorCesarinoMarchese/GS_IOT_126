@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { MoonStar } from 'lucide-react';
+import { Flame, MoonStar } from 'lucide-react';
 
 import { BrightnessChart } from '../components/BrightnessChart';
 import { ConfidenceChart } from '../components/ConfidenceChart';
 import { ContrastChart } from '../components/ContrastChart';
 import { DetectionTable } from '../components/DetectionTable';
-import { DustScoreChart } from '../components/DustScoreChart';
+import { FireScoreChart } from '../components/FireScoreChart';
 import { LatestDetectionCards } from '../components/LatestDetectionCards';
 import { MetricsSummaryCards } from '../components/MetricsSummaryCards';
 import { PeriodFilter } from '../components/PeriodFilter';
 import { RiskSummaryChart } from '../components/RiskSummaryChart';
+import { SmokeScoreChart } from '../components/SmokeScoreChart';
 import { SnapshotPreview } from '../components/SnapshotPreview';
 import { StatusSummaryChart } from '../components/StatusSummaryChart';
 import { Alert } from '../components/ui/alert';
@@ -50,7 +51,7 @@ export function Dashboard() {
       setStatusSummary(statusRows);
       setMetricsSummary(metrics);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach Mission Control API.');
+      setError(err instanceof Error ? err.message : 'Não foi possível conectar à API da Mission Control.');
     } finally {
       setLoading(false);
     }
@@ -71,25 +72,28 @@ export function Dashboard() {
         <div>
           <div className="flex items-center gap-3 text-cyan-200">
             <MoonStar className="h-8 w-8" />
-            <span className="text-sm font-semibold uppercase tracking-[0.35em]">LunarDust Detector</span>
+            <span className="text-sm font-semibold uppercase tracking-[0.35em]">LunarFire Watch</span>
           </div>
-          <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl">Mission Control Dashboard</h1>
+          <h1 className="mt-3 flex items-center gap-3 text-3xl font-bold text-white sm:text-4xl">
+            <Flame className="h-9 w-9 text-red-400" /> Mission Control Fire Safety Dashboard
+          </h1>
           <p className="mt-2 max-w-3xl text-slate-300">
-            Habitat safety monitor for dust, smoke, low visibility, and environmental vision scans in isolated or extreme operations.
+            Monitor de segurança do habitat para classificação visual de fogo, fumaça e condições críticas em ambientes isolados ou extremos.
           </p>
         </div>
         <PeriodFilter from={period.from} to={period.to} onApply={setPeriod} />
       </header>
 
-      {error && <Alert className="border-red-400/50 bg-red-500/10 text-red-100">Mission Control API error: {error}</Alert>}
-      {loading && <Alert>Synchronizing environmental telemetry...</Alert>}
-      {latest?.riskLevel === 'high' && <Alert className="border-red-400/50 bg-red-500/10 text-red-100">Critical Visibility Alert: high risk conditions detected by LunarDust Detector.</Alert>}
+      {error && <Alert className="border-red-400/50 bg-red-500/10 text-red-100">Erro na API Mission Control: {error}</Alert>}
+      {loading && <Alert>Sincronizando telemetria de fogo e fumaça...</Alert>}
+      {latest?.riskLevel === 'high' && <Alert className="border-red-400/50 bg-red-500/10 text-red-100">Critical Fire Alert: condição de alto risco detectada pelo LunarFire Watch.</Alert>}
 
       <LatestDetectionCards detection={latest} />
       <MetricsSummaryCards summary={metricsSummary} />
 
       <section className="grid gap-4 xl:grid-cols-2">
-        <DustScoreChart detections={detections} />
+        <FireScoreChart detections={detections} />
+        <SmokeScoreChart detections={detections} />
         <BrightnessChart detections={detections} />
         <ContrastChart detections={detections} />
         <ConfidenceChart detections={detections} />

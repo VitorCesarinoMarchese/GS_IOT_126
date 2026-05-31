@@ -1,4 +1,4 @@
-import { formatDateTime, formatMetric, formatPercent, formatVisibility } from '../lib/formatters';
+import { formatDateTime, formatHazardStatus, formatMetric, formatPercent } from '../lib/formatters';
 import type { Detection } from '../lib/types';
 import { RiskBadge } from './RiskBadge';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -8,11 +8,11 @@ export function DetectionTable({ detections }: { detections: Detection[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Environmental Vision Scan History</CardTitle>
+        <CardTitle>Fire Safety Detection History</CardTitle>
       </CardHeader>
       <CardContent>
         {detections.length === 0 ? (
-          <p className="text-sm text-slate-400">No detections in the selected mission window.</p>
+          <p className="text-sm text-slate-400">Nenhuma detecção no período selecionado da missão.</p>
         ) : (
           <div className="overflow-x-auto">
             <Table>
@@ -20,12 +20,12 @@ export function DetectionTable({ detections }: { detections: Detection[] }) {
                 <Tr>
                   <Th>Captured</Th>
                   <Th>Device</Th>
-                  <Th>Visibility Status</Th>
+                  <Th>Hazard Status</Th>
                   <Th>Risk</Th>
                   <Th>Confidence</Th>
-                  <Th>Dust</Th>
-                  <Th>Brightness</Th>
-                  <Th>Contrast</Th>
+                  <Th>Fire</Th>
+                  <Th>Smoke</Th>
+                  <Th>Red/Orange</Th>
                 </Tr>
               </THead>
               <TBody>
@@ -33,12 +33,12 @@ export function DetectionTable({ detections }: { detections: Detection[] }) {
                   <Tr key={detection.id}>
                     <Td>{formatDateTime(detection.createdAt)}</Td>
                     <Td>{detection.deviceId}</Td>
-                    <Td>{formatVisibility(detection.visibilityStatus)}</Td>
+                    <Td>{formatHazardStatus(detection.hazardStatus)}</Td>
                     <Td><RiskBadge level={detection.riskLevel} /></Td>
                     <Td>{formatPercent(detection.confidence)}</Td>
-                    <Td>{formatMetric(detection.dustScore)}</Td>
-                    <Td>{formatMetric(detection.brightness)}</Td>
-                    <Td>{formatMetric(detection.contrast)}</Td>
+                    <Td>{formatMetric(detection.fireScore)}</Td>
+                    <Td>{formatMetric(detection.smokeScore)}</Td>
+                    <Td>{formatMetric(detection.redOrangeRatio, 3)}</Td>
                   </Tr>
                 ))}
               </TBody>

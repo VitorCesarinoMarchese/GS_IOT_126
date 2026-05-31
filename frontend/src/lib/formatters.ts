@@ -1,7 +1,7 @@
-import type { RiskLevel, VisibilityStatus } from './types';
+import type { HazardStatus, RiskLevel } from './types';
 
-export function formatVisibility(status: VisibilityStatus | string): string {
-  return status.replaceAll('_', ' ').replace('or', 'or');
+export function formatHazardStatus(status: HazardStatus | string | undefined): string {
+  return status ?? '—';
 }
 
 export function formatRisk(level: RiskLevel | string): string {

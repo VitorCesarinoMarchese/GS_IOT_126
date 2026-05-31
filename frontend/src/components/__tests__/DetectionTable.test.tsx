@@ -5,14 +5,16 @@ import type { Detection } from '../../lib/types';
 
 const row: Detection = {
   id: 7,
-  deviceId: 'lunar-dust-camera-01',
-  visibilityStatus: 'critical_visibility',
+  deviceId: 'lunar-fire-camera-01',
+  hazardStatus: 'Fire',
   riskLevel: 'high',
   confidence: 0.98,
-  brightness: 12,
-  contrast: 6,
+  brightness: 120,
+  contrast: 36,
   blurScore: 40,
-  dustScore: 91,
+  smokeScore: 22,
+  fireScore: 91,
+  redOrangeRatio: 0.31,
   edgeDensity: 0.01,
   frameSource: 'webcam',
   modelProvider: 'roboflow',
@@ -24,14 +26,14 @@ describe('DetectionTable', () => {
   it('renders detection rows', () => {
     render(<DetectionTable detections={[row]} />);
 
-    expect(screen.getByText('lunar-dust-camera-01')).toBeInTheDocument();
-    expect(screen.getByText('critical visibility')).toBeInTheDocument();
+    expect(screen.getByText('lunar-fire-camera-01')).toBeInTheDocument();
+    expect(screen.getAllByText('Fire').length).toBeGreaterThan(0);
     expect(screen.getByText('91.0')).toBeInTheDocument();
   });
 
   it('renders an empty state', () => {
     render(<DetectionTable detections={[]} />);
 
-    expect(screen.getByText('No detections in the selected mission window.')).toBeInTheDocument();
+    expect(screen.getByText('Nenhuma detecção no período selecionado da missão.')).toBeInTheDocument();
   });
 });
