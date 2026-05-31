@@ -19,6 +19,8 @@ ALLOWED_HAZARD_STATUSES = {
 }
 
 ALLOWED_RISK_LEVELS = {"low", "medium", "high"}
+FIRE_VISUAL_EVIDENCE_THRESHOLD = 10.0
+SMOKE_VISUAL_EVIDENCE_THRESHOLD = 45.0
 
 
 @dataclass(frozen=True)
@@ -43,7 +45,7 @@ def classify_detection(
     """Usa Roboflow como classificador principal e OpenCV para explicar risco."""
     normalized_status = normalize_hazard_status(prediction.hazard_status) if prediction else None
     if prediction and normalized_status in ALLOWED_HAZARD_STATUSES:
-        hazard_status = normalized_status
+        hazard_status = apply_opencv_sanity_check(normalized_status, metrics)
         confidence = normalize_confidence(prediction.confidence)
         provider = "roboflow"
     else:
@@ -57,6 +59,22 @@ def classify_detection(
         metrics=metrics,
         model_provider=provider,
     )
+
+
+def apply_opencv_sanity_check(status: str, metrics: VisionMetrics) -> str:
+    """Remove fire classes when OpenCV sees no visual evidence of flames."""
+    if metrics.fire_score >= FIRE_VISUAL_EVIDENCE_THRESHOLD:
+        return status
+
+    if status == HAZARD_FIRE:
+        return HAZARD_NONE
+
+    if status == HAZARD_SMOKE_AND_FIRE:
+        if metrics.smoke_score >= SMOKE_VISUAL_EVIDENCE_THRESHOLD:
+            return HAZARD_SMOKE
+        return HAZARD_NONE
+
+    return status
 
 
 def classify_with_heuristics(metrics: VisionMetrics) -> DetectionResult:

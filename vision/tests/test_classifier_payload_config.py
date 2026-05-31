@@ -50,6 +50,45 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(result.hazard_status, "Smoke and Fire")
         self.assertEqual(result.risk_level, "high")
 
+    def test_fire_prediction_without_fire_visual_evidence_is_downgraded(self):
+        metrics = VisionMetrics(
+            brightness=110.0,
+            contrast=42.0,
+            blur_score=90.0,
+            smoke_score=20.0,
+            fire_score=0.0,
+            red_orange_ratio=0.0,
+            edge_density=0.05,
+        )
+
+        result = classify_detection(
+            RoboflowPrediction(hazard_status="Fire", confidence=0.91),
+            metrics,
+        )
+
+        self.assertEqual(result.hazard_status, "None")
+        self.assertEqual(result.risk_level, "low")
+        self.assertEqual(result.model_provider, "roboflow")
+
+    def test_smoke_and_fire_without_fire_visual_evidence_keeps_only_smoke(self):
+        metrics = VisionMetrics(
+            brightness=120.0,
+            contrast=22.0,
+            blur_score=35.0,
+            smoke_score=66.0,
+            fire_score=0.0,
+            red_orange_ratio=0.0,
+            edge_density=0.03,
+        )
+
+        result = classify_detection(
+            RoboflowPrediction(hazard_status="Smoke and Fire", confidence=0.88),
+            metrics,
+        )
+
+        self.assertEqual(result.hazard_status, "Smoke")
+        self.assertEqual(result.risk_level, "medium")
+
     def test_fallback_heuristics_classify_smoke_when_roboflow_missing(self):
         metrics = VisionMetrics(
             brightness=120.0,

@@ -40,6 +40,15 @@ Interpretação:
 - Baixo contraste, poucas bordas e muitos pixels acinzentados podem indicar fumaça.
 - Alto smoke score indica maior probabilidade visual de fumaça ou névoa densa.
 
+## Sanity check OpenCV + Roboflow
+
+O Roboflow continua sendo o classificador principal, mas o módulo aplica uma checagem simples para evitar falso positivo de fogo em webcam comum:
+
+- Se o Roboflow retornar `Fire` e o `fireScore` do OpenCV for menor que `10`, a classe enviada vira `None`.
+- Se o Roboflow retornar `Smoke and Fire` e o `fireScore` for menor que `10`, a parte de fogo é removida: vira `Smoke` quando `smokeScore >= 45`, ou `None` quando não há evidência visual suficiente.
+
+Essa regra evita marcar uma pessoa, mão ou objeto desfocado como fogo quando não há pixels vermelho/laranja compatíveis com chama.
+
 ## Modelo de risco
 
 O risco alto tem prioridade sobre os demais.

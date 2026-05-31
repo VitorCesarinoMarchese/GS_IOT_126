@@ -27,6 +27,10 @@ export ALLOW_OPENCV_FALLBACK="true"
 
 Se variáveis do Roboflow estiverem ausentes, o módulo mostra os nomes faltantes e usa fallback com OpenCV quando `ALLOW_OPENCV_FALLBACK=true`.
 
+## Checagem anti falso positivo de fogo
+
+Quando o Roboflow retorna `Fire` ou `Smoke and Fire`, o módulo exige evidência visual mínima de chama pelo OpenCV (`fireScore >= 10`). Sem essa evidência, `Fire` vira `None` e `Smoke and Fire` vira `Smoke` ou `None`, reduzindo casos em que mão, rosto ou objeto desfocado aparecem como fogo.
+
 ## Executar
 
 ```sh
