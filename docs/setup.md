@@ -6,7 +6,7 @@
 - Python 3.11+
 - Node.js 20+
 - Webcam ou arquivo de vídeo
-- Credenciais do Roboflow para a classificação principal por IA
+- Credenciais do Roboflow para classificação de imagem
 
 ## Backend
 
@@ -20,7 +20,7 @@ Variáveis opcionais:
 
 ```sh
 export PORT=8080
-export LUNARDUST_DB_PATH=lunar_dust.db
+export LUNARFIRE_DB_PATH=lunar_fire.db
 export MIGRATIONS_DIR=./migrations
 export SNAPSHOTS_DIR=../vision/snapshots
 ```
@@ -42,7 +42,7 @@ Configuração:
 
 ```sh
 export BACKEND_URL=http://localhost:8080
-export DEVICE_ID=lunar-dust-camera-01
+export DEVICE_ID=lunar-fire-camera-01
 export VISION_SOURCE=0                 # índice da webcam ou caminho do vídeo
 export FRAME_SOURCE=webcam
 export SEND_INTERVAL_SECONDS=3

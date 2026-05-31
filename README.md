@@ -1,10 +1,10 @@
-# LunarDust Detector
+# LunarFire Watch
 
-Protótipo de visão computacional para monitoramento de visibilidade ambiental em ambientes isolados ou extremos.
+Protótipo de visão computacional para detecção de **fogo e fumaça** em ambientes isolados ou extremos, com identidade de central de missão espacial.
 
-- Classificação por IA com Roboflow
+- Classificação por IA com Roboflow (`Fire`, `Smoke`, `None`, `Smoke and Fire`)
 - Métricas explicáveis com OpenCV
-- Backend em Go + Gin + SQLite
+- Backend em Go + Gin + SQLite + Goose
 - Dashboard Mission Control em React
 - Gráficos históricos, filtro por período, resumos e suporte a snapshots de alto risco
 

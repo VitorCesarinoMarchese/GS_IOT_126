@@ -1,12 +1,12 @@
-# Arquitetura do LunarDust Detector
+# Arquitetura do LunarFire Watch
 
 ## Problema
 
-Ambientes isolados e extremos podem perder visibilidade por causa de poeira, fumaça, névoa, pouca luz ou desfoque da câmera. O LunarDust Detector simula um sistema de monitoramento visual para bases lunares, habitats em Marte, áreas de mineração, canteiros de obra, laboratórios, espaços industriais e abrigos remotos.
+Ambientes isolados e extremos podem ter risco elevado quando sinais visuais de fogo ou fumaça não são identificados rapidamente. O LunarFire Watch simula um sistema visual de segurança para bases lunares, habitats em Marte, laboratórios, áreas industriais, mineração, construção civil e abrigos remotos.
 
 ## Solução proposta
 
-O protótipo captura frames, classifica a visibilidade com Roboflow, calcula métricas explicáveis com OpenCV, armazena eventos de detecção em SQLite por meio de uma API REST em Go e visualiza a telemetria em um dashboard React com identidade de central de missão.
+O protótipo captura frames, classifica a cena com Roboflow nas classes `Fire`, `Smoke`, `None` e `Smoke and Fire`, calcula métricas explicáveis com OpenCV, armazena eventos em SQLite por meio de uma API REST em Go e visualiza a telemetria em um dashboard React com identidade de central de missão.
 
 ## Tecnologias
 
@@ -22,15 +22,15 @@ Webcam/vídeo
   -> classificação Roboflow + métricas OpenCV
   -> POST /api/vision/detections
   -> validação no backend Go
-  -> tabela SQLite vision_detections
-  -> Dashboard Mission Control em React
+  -> tabela SQLite hazard_detections
+  -> Dashboard Mission Control Fire Safety em React
 ```
 
 ## Componentes principais
 
-- `vision/src/main.py`: inicia o scan ambiental por visão computacional.
+- `vision/src/main.py`: inicia o scan de segurança por visão computacional.
 - `vision/src/roboflow_client.py`: envia frames codificados para o Roboflow.
-- `vision/src/opencv_metrics.py`: calcula brilho, contraste, desfoque, dust score e densidade de bordas.
+- `vision/src/opencv_metrics.py`: calcula brilho, contraste, desfoque, smoke score, fire score, red/orange ratio e densidade de bordas.
 - `backend/internal/handlers`: endpoints REST.
 - `backend/internal/services`: persistência SQLite e resumos.
 - `frontend/src/pages/Dashboard.tsx`: dashboard com gráficos, resumos, filtro por período e preview de snapshot.

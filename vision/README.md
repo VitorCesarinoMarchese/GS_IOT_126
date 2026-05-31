@@ -1,6 +1,6 @@
-# Módulo de Visão do LunarDust Detector
+# Módulo de Visão do LunarFire Watch
 
-Captura frames de webcam ou vídeo, envia as imagens ao Roboflow para classificação de visibilidade, calcula métricas explicáveis com OpenCV e publica eventos de detecção no backend em Go.
+Captura frames de webcam ou vídeo, envia as imagens ao Roboflow para classificação de fogo/fumaça, calcula métricas explicáveis com OpenCV e publica eventos de detecção no backend em Go.
 
 ## Variáveis de ambiente
 
@@ -17,7 +17,7 @@ Configurações opcionais de execução:
 
 ```sh
 export BACKEND_URL="http://localhost:8080"
-export DEVICE_ID="lunar-dust-camera-01"
+export DEVICE_ID="lunar-fire-camera-01"
 export VISION_SOURCE="0"              # índice da webcam ou caminho do vídeo
 export FRAME_SOURCE="webcam"
 export SEND_INTERVAL_SECONDS="3"

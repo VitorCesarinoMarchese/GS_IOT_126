@@ -4,27 +4,29 @@ URL base: `http://localhost:8080`
 
 ## POST `/api/vision/detections`
 
-Registra um evento de detecção visual.
+Registra um evento de detecção visual de fogo/fumaça.
 
 ```json
 {
-  "deviceId": "lunar-dust-camera-01",
-  "visibilityStatus": "dusty_or_smoky",
-  "riskLevel": "medium",
-  "confidence": 0.91,
-  "brightness": 42.5,
-  "contrast": 18.7,
-  "blurScore": 120.3,
-  "dustScore": 71.2,
-  "edgeDensity": 0.14,
+  "deviceId": "lunar-fire-camera-01",
+  "hazardStatus": "Smoke and Fire",
+  "riskLevel": "high",
+  "confidence": 0.94,
+  "brightness": 82.5,
+  "contrast": 33.2,
+  "blurScore": 150.4,
+  "smokeScore": 68.5,
+  "fireScore": 91.2,
+  "redOrangeRatio": 0.28,
+  "edgeDensity": 0.11,
   "frameSource": "webcam",
   "modelProvider": "roboflow",
   "capturedAt": "2026-05-30T15:30:00Z",
-  "imagePath": "snapshots/high-risk-2026-05-30-153000.jpg"
+  "imagePath": "snapshots/high-risk-fire-smoke-2026-05-30-153000.jpg"
 }
 ```
 
-Valores permitidos para `visibilityStatus`: `clear`, `low_light`, `dusty_or_smoky`, `critical_visibility`.
+Valores permitidos para `hazardStatus`: `Fire`, `Smoke`, `None`, `Smoke and Fire`.
 Valores permitidos para `riskLevel`: `low`, `medium`, `high`.
 
 ## GET `/api/vision/detections/latest`
@@ -41,11 +43,11 @@ Retorna a contagem de detecções agrupada por nível de risco.
 
 ## GET `/api/vision/status-summary?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Retorna a contagem de detecções agrupada por status de visibilidade.
+Retorna a contagem de detecções agrupada por classe de perigo.
 
 ## GET `/api/vision/metrics-summary?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Retorna médias de brilho, contraste, blur score, dust score, edge density e a quantidade de registros.
+Retorna médias de brilho, contraste, blur score, smoke score, fire score, red/orange ratio, edge density e a quantidade de registros.
 
 ## Formato de erro
 
@@ -53,7 +55,7 @@ Retorna médias de brilho, contraste, blur score, dust score, edge density e a q
 {
   "error": "detection validation failed",
   "details": {
-    "visibilityStatus": "visibilityStatus must be clear, low_light, dusty_or_smoky, or critical_visibility"
+    "hazardStatus": "hazardStatus must be Fire, Smoke, None, or Smoke and Fire"
   }
 }
 ```

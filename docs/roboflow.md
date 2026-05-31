@@ -2,12 +2,12 @@
 
 ## Modelo pretendido
 
-Use um modelo de classificação de imagens no Roboflow com estas classes:
+Use um modelo de **classificação de imagem** no Roboflow com estas classes:
 
-- `clear`
-- `low_light`
-- `dusty_or_smoky`
-- `critical_visibility`
+- `Fire`
+- `Smoke`
+- `None`
+- `Smoke and Fire`
 
 O modelo pode ser treinado especificamente para o projeto ou selecionado no Roboflow Universe, se houver uma opção adequada.
 
@@ -35,3 +35,5 @@ Nenhum segredo é hardcoded no código. Valores ausentes são informados clarame
 ## Resposta esperada
 
 O cliente aceita formatos comuns de resposta de classificação do Roboflow, incluindo `top`, `class`, dicionário de predictions ou array de predictions com valores de confiança.
+
+O classificador normaliza variações simples de texto, como `fire`, `Smoke`, `smoke_and_fire` e `Smoke and Fire`.
