@@ -48,7 +48,7 @@ func (handler *VisionHandler) CreateDetection(c *gin.Context) {
 func (handler *VisionHandler) LatestDetection(c *gin.Context) {
 	detection, err := handler.service.Latest(c.Request.Context())
 	if errors.Is(err, services.ErrNotFound) {
-		c.JSON(http.StatusNotFound, gin.H{"error": "no detections found"})
+		c.JSON(http.StatusOK, gin.H{"data": nil})
 		return
 	}
 	if err != nil {

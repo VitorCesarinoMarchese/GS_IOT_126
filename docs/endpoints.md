@@ -31,7 +31,7 @@ Valores permitidos para `riskLevel`: `low`, `medium`, `high`.
 
 ## GET `/api/vision/detections/latest`
 
-Retorna a detecção mais recente.
+Retorna a detecção mais recente. Se ainda não houver registros, retorna `200 OK` com `data: null` para permitir estado vazio no frontend sem erro 404.
 
 ## GET `/api/vision/detections?from=YYYY-MM-DD&to=YYYY-MM-DD`
 

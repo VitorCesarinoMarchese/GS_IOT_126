@@ -40,6 +40,11 @@ type singleDetectionResponse struct {
 	Details map[string]string `json:"details"`
 }
 
+type nullableDetectionResponse struct {
+	Data  *detectionDTO `json:"data"`
+	Error string        `json:"error"`
+}
+
 type listDetectionResponse struct {
 	Data []detectionDTO `json:"data"`
 }
@@ -178,6 +183,20 @@ func TestCreateDetectionRejectsInvalidRiskLevel(t *testing.T) {
 	body := decodeJSON[singleDetectionResponse](t, rr)
 	if body.Details["riskLevel"] == "" {
 		t.Fatalf("expected riskLevel validation detail, got %+v", body)
+	}
+}
+
+func TestLatestDetectionReturnsNullWhenNoDataExists(t *testing.T) {
+	router := newTestRouter(t)
+
+	rr := request(t, router, http.MethodGet, "/api/vision/detections/latest", "")
+
+	if rr.Code != http.StatusOK {
+		t.Fatalf("expected 200 with null data, got %d: %s", rr.Code, rr.Body.String())
+	}
+	body := decodeJSON[nullableDetectionResponse](t, rr)
+	if body.Data != nil || body.Error != "" {
+		t.Fatalf("expected null latest detection without error, got %+v", body)
 	}
 }
 
