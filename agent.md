@@ -1,12 +1,12 @@
-# Instruções do Agente para o LunarDust Detector
+# Instruções do Agente para o LunarFire Watch
 
 ## Contexto do projeto
 
-Você está trabalhando no LunarDust Detector, um projeto de visão computacional com identidade temática espacial.
+Você está trabalhando no **LunarFire Watch**, um projeto de visão computacional com identidade espacial limpa.
 
-O projeto simula um sistema de monitoramento visual para detectar poeira, fumaça, baixa visibilidade e condições ambientais ruins em ambientes isolados ou extremos, como bases lunares, habitats em Marte, áreas de mineração, canteiros de obra, laboratórios, espaços industriais e abrigos remotos.
+O projeto simula um sistema visual de segurança para detectar **fogo e fumaça** em ambientes isolados ou extremos, como bases lunares, habitats em Marte, laboratórios, áreas industriais, mineração, construção civil e abrigos remotos.
 
-O projeto usa a trilha de Visão Computacional, não a trilha de IoT.
+O projeto usa a trilha de **Visão Computacional**, não a trilha de IoT.
 
 ## Stack
 
@@ -50,63 +50,61 @@ Fluxo esperado:
 2. Implementar a menor quantidade de código necessária para passar.
 3. Rodar a suíte de testes relevante.
 4. Refatorar somente depois que os testes passarem.
-5. Manter os testes legíveis e focados em comportamento.
+5. Manter testes legíveis e focados em comportamento.
 
-Os testes do backend devem cobrir:
+Testes mínimos do backend:
 
 - criação de detecção válida
-- status de visibilidade inválido
+- status de perigo inválido
 - nível de risco inválido
 - recuperação da detecção mais recente
 - filtro por período
 - resumo de risco
-- resumo de status
+- resumo por classe de perigo
 - resumo de métricas
-- detecção de alto risco com imagePath
+- detecção de alto risco com `imagePath`
 - erros de validação
 
-Os testes de visão computacional devem cobrir lógica pura quando possível:
+Testes mínimos do módulo de visão:
 
 - cálculo de brilho
 - cálculo de contraste
 - cálculo de blur score
 - cálculo de edge density
-- cálculo de dust score
+- cálculo de `smokeScore`
+- cálculo de `fireScore`
+- cálculo de `redOrangeRatio`
 - classificação de risco
 - geração de payload
 - tratamento gracioso de configuração ausente do Roboflow
 
-Os testes do frontend devem cobrir:
+Testes mínimos do frontend:
 
-- renderização dos cards da última detecção
-- renderização dos badges de risco
-- renderização de estados vazios
-- renderização de estados de erro
-- aplicação de filtros por período
-- exibição de gráficos históricos
-- exibição de linhas na tabela de detecções
+- cards da última detecção
+- badges de risco
+- estados vazios
+- estados de erro
+- filtro por período
+- gráficos históricos
+- linhas da tabela de detecções
 
 ### 2. Usar commits pequenos e atômicos
 
-Use git durante toda a implementação.
+Use git durante a implementação. Faça commits pequenos e focados após cada alteração coerente.
 
-Faça commits pequenos e focados depois de cada alteração coerente.
-
-Bons exemplos de commit:
+Bons exemplos:
 
 ```txt
-test: add detection validation cases
-feat: add vision detections migration
-feat: implement detection creation endpoint
-test: cover OpenCV dust score calculation
-feat: add Roboflow inference client
-feat: render latest visibility cards
-docs: add Roboflow setup instructions
+test: add fire smoke validation cases
+feat: add hazard detections migration
+feat: implement fire smoke detection endpoint
+test: cover OpenCV fire color score
+feat: add Roboflow fire smoke classifier
+feat: render lunar fire dashboard
+docs: add fire smoke setup instructions
 ```
 
-Evite commits grandes que misturam alterações não relacionadas.
-
-Antes de commitar, verifique:
+Antes de commitar:
 
 ```sh
 git status
@@ -115,74 +113,44 @@ git diff
 
 Rode os testes relevantes antes de cada commit.
 
-### 3. Manter identidade espacial no projeto
+### 3. Manter identidade espacial
 
-O projeto deve seguir uma identidade visual e conceitual limpa com tema espacial.
-
-Use nomes, rótulos, textos e elementos de UI inspirados em:
-
-- bases lunares
-- habitats em Marte
-- central de missão
-- telemetria ambiental
-- visibilidade de superfície
-- tempestades de poeira
-- operações remotas
-- segurança de habitat
-- alertas críticos de visibilidade
+A identidade deve ser inspirada em missão espacial, mas sem atrapalhar a clareza acadêmica.
 
 Rótulos sugeridos:
 
-- LunarDust Detector
-- Mission Control Dashboard
-- Visibility Status
-- Dust Risk Level
-- Environmental Vision Scan
-- Latest Detection
-- Critical Visibility Alert
-- Lunar Surface Visibility
-- Habitat Safety Monitor
+- LunarFire Watch
+- Mission Control Fire Safety Dashboard
+- Habitat Fire & Smoke Monitor
+- Fire Risk Level
+- Smoke Alert
+- Latest Hazard Detection
+- Critical Fire Alert
+- Fire Safety Telemetry
+- Emergency Habitat Monitor
 
-Não torne o tema distrativo. O sistema deve continuar claro, acadêmico e fácil de demonstrar.
+### 4. Fazer perguntas quando requisitos forem pouco claros
 
-### 4. Fazer perguntas quando os requisitos forem pouco claros
+Não adivinhe requisitos importantes. Peça esclarecimento quando houver ambiguidade, especialmente sobre:
 
-Não adivinhe requisitos importantes.
-
-Peça esclarecimento quando algo estiver ambíguo, especialmente:
-
-- tipo de modelo ou credenciais do Roboflow
-- uso de Roboflow hospedado ou inferência local
-- comportamento da API do backend
-- mudanças no schema do banco de dados
-- expectativas de layout do frontend
+- credenciais ou tipo de modelo Roboflow
+- Roboflow hospedado ou inferência local
+- comportamento da API
+- mudanças no schema do banco
+- layout do frontend
 - limiares de classificação
 - armazenamento de snapshots
-- expectativas de deploy
+- deploy
 - formato da documentação
-
-Ao perguntar, seja específico e ofereça opções.
-
-Exemplo:
-
-```txt
-Os snapshots de alto risco devem ser armazenados apenas como caminhos locais, ou o backend deve servi-los por uma rota estática?
-```
 
 ### 5. Manter a solução simples
 
-Prefira código simples e sustentável em vez de overengineering.
-
-O projeto deve ser fácil de executar, explicar e demonstrar.
-
-Não introduza serviços, filas, autenticação, infraestrutura cloud ou deploy complexo sem solicitação explícita.
+Prefira código simples, sustentável e fácil de demonstrar. Não introduza filas, autenticação, cloud, brokers ou deploy complexo sem solicitação explícita.
 
 ## Arquitetura esperada
 
-Use esta estrutura de projeto:
-
 ```txt
-lunar-dust-detector/
+lunar-fire-watch/
   agent.md
   backend/
     cmd/
@@ -226,24 +194,18 @@ lunar-dust-detector/
 
 ## Requisitos de visão computacional
 
-Crie um módulo Python que capture frames de uma webcam ou arquivo de vídeo.
+O módulo Python deve capturar frames de webcam ou vídeo e usar:
 
-O módulo deve usar ambos:
+- Roboflow como classificador principal por IA
+- OpenCV para métricas explicáveis
 
-- Roboflow para classificação de visibilidade baseada em IA
-- OpenCV para métricas visuais explicáveis
-
-O Roboflow é o classificador principal.
-
-O OpenCV fornece métricas de apoio para facilitar a explicação do resultado na apresentação do projeto.
-
-Status de visibilidade permitidos:
+Classes permitidas do Roboflow e do sistema:
 
 ```txt
-clear
-low_light
-dusty_or_smoky
-critical_visibility
+Fire
+Smoke
+None
+Smoke and Fire
 ```
 
 Níveis de risco permitidos:
@@ -254,38 +216,32 @@ medium
 high
 ```
 
-Métricas do OpenCV:
+Métricas explicáveis:
 
-- brightness
-- contrast
-- blurScore
-- dustScore
-- edgeDensity
+- `brightness`: média em escala de cinza
+- `contrast`: desvio padrão em escala de cinza
+- `blurScore`: variância do Laplaciano
+- `edgeDensity`: porcentagem de pixels de borda pelo Canny
+- `redOrangeRatio`: proporção de pixels vermelho/laranja
+- `fireScore`: risco visual de fogo baseado em cores vermelho/laranja e brilho
+- `smokeScore`: risco visual de fumaça baseado em baixo contraste, baixa densidade de bordas, pixels acinzentados e desfoque
 
-Cálculos recomendados:
-
-- brightness: média da intensidade dos pixels em escala de cinza
-- contrast: desvio padrão dos valores em escala de cinza
-- blurScore: variância do Laplaciano
-- edgeDensity: porcentagem de pixels de borda pelo Canny
-- dustScore: combinação de baixo contraste, baixa densidade de bordas, brilho anormal e blur score
-
-Mantenha as fórmulas simples e documentadas.
+Mantenha fórmulas simples e documentadas.
 
 ## Requisitos do Roboflow
 
-Use Roboflow como modelo de classificação de imagem.
+Use Roboflow como modelo de classificação de imagem. O modelo deve ser de **classificação**, não detecção com bounding boxes.
 
 Classes recomendadas:
 
 ```txt
-clear
-low_light
-dusty_or_smoky
-critical_visibility
+Fire
+Smoke
+None
+Smoke and Fire
 ```
 
-A implementação deve suportar configuração por variáveis de ambiente:
+Configuração obrigatória por variáveis de ambiente:
 
 ```txt
 ROBOFLOW_API_KEY
@@ -294,17 +250,11 @@ ROBOFLOW_MODEL_VERSION
 ROBOFLOW_INFERENCE_URL
 ```
 
-Não hardcode segredos.
+Não hardcode segredos. Se credenciais estiverem ausentes, falhe graciosamente e explique o que falta.
 
-Se as credenciais do Roboflow estiverem ausentes, falhe graciosamente e explique o que está faltando.
-
-Fallback opcional:
-
-Se o Roboflow estiver indisponível, o módulo Python pode usar heurísticas do OpenCV temporariamente, mas o Roboflow deve continuar sendo o classificador principal pretendido.
+Fallback opcional: se o Roboflow estiver indisponível, o módulo pode usar heurísticas do OpenCV temporariamente, mas Roboflow deve continuar sendo o classificador principal pretendido.
 
 ## Payload de detecção
-
-O módulo Python deve enviar eventos de detecção ao backend usando HTTP REST.
 
 Endpoint:
 
@@ -312,19 +262,21 @@ Endpoint:
 POST /api/vision/detections
 ```
 
-Exemplo de payload:
+Exemplo:
 
 ```json
 {
-  "deviceId": "lunar-dust-camera-01",
-  "visibilityStatus": "dusty_or_smoky",
-  "riskLevel": "medium",
-  "confidence": 0.91,
-  "brightness": 42.5,
-  "contrast": 18.7,
-  "blurScore": 120.3,
-  "dustScore": 71.2,
-  "edgeDensity": 0.14,
+  "deviceId": "lunar-fire-camera-01",
+  "hazardStatus": "Smoke and Fire",
+  "riskLevel": "high",
+  "confidence": 0.94,
+  "brightness": 82.5,
+  "contrast": 33.2,
+  "blurScore": 150.4,
+  "smokeScore": 68.5,
+  "fireScore": 91.2,
+  "redOrangeRatio": 0.28,
+  "edgeDensity": 0.11,
   "frameSource": "webcam",
   "modelProvider": "roboflow",
   "capturedAt": "2026-05-30T15:30:00Z"
@@ -336,38 +288,18 @@ Comportamento recomendado:
 - processar frames continuamente
 - enviar uma detecção a cada 2 a 5 segundos
 - enviar imediatamente quando `riskLevel` for `high`
-- opcionalmente salvar snapshots de alto risco
+- salvar snapshots de alto risco quando habilitado
 
-## Classificação de risco
+## Modelo de risco
 
-Nível de risco `low`:
+- `None` => `low`, salvo se métricas indicarem risco visual claro
+- `Smoke` => `medium`
+- `Fire` => `high`
+- `Smoke and Fire` => `high`
 
-- `visibilityStatus` é `clear`
-- confiança do Roboflow é aceitável
-- `dustScore` é baixo
-- brilho e contraste estão em faixa normal
-
-Nível de risco `medium`:
-
-- `visibilityStatus` é `low_light`
-- `visibilityStatus` é `dusty_or_smoky`
-- `dustScore` é moderado
-- brilho é baixo
-- contraste é baixo
-
-Nível de risco `high`:
-
-- `visibilityStatus` é `critical_visibility`
-- `dustScore` é alto
-- brilho é extremamente baixo
-- contraste é extremamente baixo
-- Roboflow detecta visibilidade crítica com alta confiança
-
-Risco alto tem prioridade sobre risco médio.
+Risco alto tem prioridade sobre médio.
 
 ## Requisitos do backend
-
-Use Go, Gin, SQLite e Goose.
 
 Endpoints obrigatórios:
 
@@ -383,32 +315,32 @@ GET /api/vision/metrics-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
 O backend deve:
 
 - validar JSON recebido
-- rejeitar valores inválidos de `visibilityStatus`
-- rejeitar valores inválidos de `riskLevel`
-- armazenar detecções válidas no SQLite
-- retornar respostas JSON claras
-- suportar filtros por período
-- suportar recuperação da última detecção
-- suportar resumos para gráficos do dashboard
+- rejeitar `hazardStatus` inválido
+- rejeitar `riskLevel` inválido
+- persistir detecções válidas no SQLite
+- retornar JSON claro
+- suportar filtro por período
+- recuperar última detecção
+- retornar resumos para gráficos
 
-## Requisitos do banco de dados
+## Banco de dados
 
-Use migrations com Goose.
-
-Crie uma tabela chamada `vision_detections`.
+Use Goose. Tabela sugerida: `hazard_detections`.
 
 Campos obrigatórios:
 
 ```txt
 id integer primary key autoincrement
 device_id text not null
-visibility_status text not null
+hazard_status text not null
 risk_level text not null
 confidence real
 brightness real not null
 contrast real not null
 blur_score real
-dust_score real not null
+smoke_score real not null
+fire_score real not null
+red_orange_ratio real
 edge_density real
 frame_source text not null
 model_provider text not null
@@ -416,94 +348,46 @@ image_path text
 created_at datetime default current_timestamp
 ```
 
-## Requisitos do frontend
-
-Use React, TypeScript, shadcn/ui, Tailwind CSS e Recharts.
+## Frontend
 
 O dashboard deve mostrar:
 
-- status de visibilidade mais recente
+- classe de perigo mais recente
 - nível de risco mais recente
-- confiança mais recente do Roboflow
-- valor mais recente de brilho
-- valor mais recente de contraste
-- dust score mais recente
-- blur score mais recente
-- edge density mais recente
-- gráfico histórico de dust score
-- gráfico histórico de brilho
-- gráfico histórico de contraste
-- gráfico histórico de confiança
-- resumo de risco por nível
-- resumo de status por classe de visibilidade
+- confiança do Roboflow
+- brilho, contraste, blur score, edge density
+- smoke score
+- fire score
+- red/orange ratio
+- gráficos históricos de smoke score, fire score, brilho, contraste e confiança
+- resumo de risco
+- resumo por classe (`Fire`, `Smoke`, `None`, `Smoke and Fire`)
 - tabela de detecções
-- filtro por período usando datas `from` e `to`
-- snapshot de alto risco mais recente, se existir
+- filtro por período
+- snapshot de alto risco, se existir
 
-Componentes sugeridos:
+A interface deve parecer um painel limpo de central de missão para segurança contra fogo e fumaça.
 
-- Card
-- Badge
-- Table
-- Alert
-- Tabs
-- Date input
-- LineChart com Recharts
-- BarChart com Recharts
+## Documentação
 
-A interface deve parecer uma central de missão limpa para monitoramento de visibilidade ambiental.
+Toda documentação deve estar em **português brasileiro** e cobrir:
 
-Não hardcode dados falsos em componentes de produção.
-
-Dados mockados só podem ser usados para desenvolvimento do frontend se estiverem claramente separados.
-
-## Requisitos de documentação
-
-Crie ou atualize a documentação cobrindo:
-
-- descrição do problema
+- problema
 - solução proposta
-- tecnologias usadas
-- arquitetura do sistema
-- integração com Roboflow
-- métricas do OpenCV
-- fluxo de classificação de visão computacional
+- tecnologias
+- arquitetura
+- integração Roboflow
+- métricas OpenCV
+- fluxo de classificação
 - endpoints REST
-- schema do banco de dados
-- instruções de setup
-- como rodar o backend
-- como rodar o módulo de visão
-- como configurar credenciais do Roboflow
-- como rodar o frontend
-- como demonstrar o projeto
-- placeholders de screenshots
-- placeholder de vídeo de demonstração
-
-Mantenha a documentação concisa e útil para entrega acadêmica.
-
-## Prioridades de implementação
-
-Siga esta ordem:
-
-1. Ler este arquivo `agent.md`.
-2. Criar a estrutura do projeto.
-3. Implementar testes do backend para validação de detecção e resumos.
-4. Implementar a migration do Goose.
-5. Implementar modelos do backend e validação de risco.
-6. Implementar rotas e handlers Gin.
-7. Implementar persistência SQLite.
-8. Implementar métricas OpenCV em Python.
-9. Implementar cliente Roboflow.
-10. Implementar classificador combinando Roboflow e OpenCV.
-11. Implementar envio de payload de detecção.
-12. Testar processamento de webcam ou arquivo de vídeo.
-13. Implementar dashboard React.
-14. Adicionar gráficos e filtros por período.
-15. Adicionar resumos de risco e status.
-16. Adicionar exibição de snapshot se `imagePath` existir.
-17. Atualizar documentação.
-18. Rodar todos os testes.
-19. Fazer pequenos commits atômicos após alterações coerentes.
+- schema do banco
+- setup
+- execução do backend
+- execução do módulo de visão
+- configuração Roboflow
+- execução do frontend
+- demonstração
+- placeholders de screenshots e vídeo
 
 ## Definição de pronto
 
@@ -513,6 +397,6 @@ Uma tarefa só está pronta quando:
 - implementação está completa
 - documentação relevante foi atualizada
 - commit git foi criado
-- o código continua simples e compreensível
-- o projeto mantém a identidade espacial
-- a funcionalidade é fácil de demonstrar
+- código continua simples
+- identidade espacial foi mantida
+- funcionalidade é fácil de demonstrar
