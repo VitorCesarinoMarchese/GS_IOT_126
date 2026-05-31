@@ -10,7 +10,7 @@ interface Props {
 }
 
 export function DesignSwitcher({ activePath = window.location.pathname }: Props) {
-  const normalizedPath = activePath === '/' ? '/designs/mission-control' : trimTrailingSlash(activePath);
+  const normalizedPath = activePath === '/' ? '/designs/orbital-radar' : trimTrailingSlash(activePath);
 
   return (
     <nav aria-label="Dashboard design options" className="flex flex-wrap gap-2 rounded-xl border border-red-500/20 bg-red-950/20 p-2">

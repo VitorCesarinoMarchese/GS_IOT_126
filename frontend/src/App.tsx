@@ -6,7 +6,7 @@ import {
 } from './pages/Dashboard';
 
 const routes = {
-  '/': MissionControlDashboard,
+  '/': OrbitalRadarDashboard,
   '/designs/mission-control': MissionControlDashboard,
   '/designs/habitat-ops': HabitatOpsDashboard,
   '/designs/orbital-radar': OrbitalRadarDashboard,
@@ -15,7 +15,7 @@ const routes = {
 
 export default function App() {
   const path = normalizePath(window.location.pathname);
-  const Dashboard = routes[path as keyof typeof routes] ?? MissionControlDashboard;
+  const Dashboard = routes[path as keyof typeof routes] ?? OrbitalRadarDashboard;
   return <Dashboard />;
 }
 

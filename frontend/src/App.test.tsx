@@ -57,6 +57,12 @@ function renderPath(path: string) {
   render(<App />);
 }
 
+function renderPathWithPendingApi(path: string) {
+  window.history.pushState({}, '', path);
+  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)));
+  render(<App />);
+}
+
 describe('App dashboard design routes', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -78,9 +84,24 @@ describe('App dashboard design routes', () => {
     expect(screen.getByRole('link', { name: /Emergency Wall/i })).toHaveAttribute('href', '/designs/emergency-wall');
   });
 
+  it('uses Orbital Radar as the default design', () => {
+    renderPath('/');
+
+    expect(screen.getByRole('heading', { name: /Orbital Radar Board/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Orbital Radar/i })).toHaveClass('bg-red-500');
+  });
+
   it('uses red as the primary route accent', () => {
     renderPath('/designs/mission-control');
 
     expect(screen.getByRole('link', { name: /Mission Control/i })).toHaveClass('bg-red-500');
+  });
+
+  it('renders animated skeletons while Orbital Radar telemetry loads', () => {
+    renderPathWithPendingApi('/designs/orbital-radar');
+
+    expect(screen.getByRole('status', { name: /carregando radar orbital/i })).toBeInTheDocument();
+    expect(screen.getAllByTestId('skeleton-block').length).toBeGreaterThan(3);
+    expect(screen.getByTestId('radar-sweep')).toHaveClass('animate-radar-sweep');
   });
 });

@@ -95,29 +95,35 @@ export function OrbitalRadarDashboard() {
   return (
     <DashboardShell
       data={data}
-      icon={<Orbit className="h-9 w-9 text-red-400" />}
+      icon={<Orbit className="h-9 w-9 animate-orbit-pulse text-red-400" />}
       eyebrow="Orbital Hazard Telemetry"
       title="Orbital Radar Board"
       subtitle="Layout centralizado no status de perigo, inspirado em radar orbital para leitura visual rápida durante a demonstração."
     >
-      <section className="grid gap-4 xl:grid-cols-[1fr_22rem]">
-        <HazardRadarCard data={data} />
-        <div className="space-y-4">
-          <RiskSummaryChart data={data.riskSummary} />
-          <StatusSummaryChart data={data.statusSummary} />
-        </div>
-      </section>
+      {data.loading ? (
+        <OrbitalRadarSkeleton />
+      ) : (
+        <>
+          <section className="grid animate-dashboard-enter gap-4 xl:grid-cols-[1fr_22rem]">
+            <HazardRadarCard data={data} />
+            <div className="space-y-4">
+              <RiskSummaryChart data={data.riskSummary} />
+              <StatusSummaryChart data={data.statusSummary} />
+            </div>
+          </section>
 
-      <section className="grid gap-4 xl:grid-cols-3">
-        <FireScoreChart detections={data.detections} />
-        <SmokeScoreChart detections={data.detections} />
-        <ConfidenceChart detections={data.detections} />
-      </section>
+          <section className="grid animate-dashboard-enter gap-4 xl:grid-cols-3">
+            <FireScoreChart detections={data.detections} />
+            <SmokeScoreChart detections={data.detections} />
+            <ConfidenceChart detections={data.detections} />
+          </section>
 
-      <section className="grid gap-4 xl:grid-cols-[1fr_22rem]">
-        <DetectionTable detections={data.detections} />
-        <SnapshotPreview detection={data.snapshotDetection} />
-      </section>
+          <section className="grid animate-dashboard-enter gap-4 xl:grid-cols-[1fr_22rem]">
+            <DetectionTable detections={data.detections} />
+            <SnapshotPreview detection={data.snapshotDetection} />
+          </section>
+        </>
+      )}
     </DashboardShell>
   );
 }
@@ -157,7 +163,7 @@ export function EmergencyWallDashboard() {
   );
 }
 
-export const Dashboard = MissionControlDashboard;
+export const Dashboard = OrbitalRadarDashboard;
 
 interface ShellProps {
   data: DashboardData;
@@ -202,6 +208,63 @@ function DashboardAlerts({ data }: { data: DashboardData }) {
       {data.latest?.riskLevel === 'high' && <Alert className="border-red-400/50 bg-red-500/10 text-red-100">Critical Fire Alert: condição de alto risco detectada pelo LunarFire Watch.</Alert>}
     </>
   );
+}
+
+function OrbitalRadarSkeleton() {
+  return (
+    <section role="status" aria-label="Carregando radar orbital" className="grid animate-dashboard-enter gap-4 xl:grid-cols-[1fr_22rem]">
+      <Card className="overflow-hidden border-red-500/40 bg-[radial-gradient(circle_at_center,rgba(239,68,68,0.18),rgba(15,23,42,0.9)_45%,rgba(2,6,23,0.96)_70%)]">
+        <CardHeader>
+          <CardTitle>Central Hazard Radar</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="relative mx-auto flex aspect-square max-h-[26rem] max-w-[26rem] items-center justify-center overflow-hidden rounded-full border border-red-400/40 bg-slate-950/80 shadow-inner shadow-red-950/70">
+            <div data-testid="radar-sweep" className="absolute inset-0 animate-radar-sweep bg-[conic-gradient(from_0deg,rgba(239,68,68,0.44),transparent_35%,transparent_100%)]" />
+            <div className="absolute h-3/4 w-3/4 rounded-full border border-red-400/20" />
+            <div className="absolute h-1/2 w-1/2 rounded-full border border-red-400/20" />
+            <div className="absolute h-1/4 w-1/4 rounded-full border border-red-400/20" />
+            <div className="relative z-10 w-2/3 space-y-4">
+              <SkeletonBlock className="mx-auto h-4 w-32" />
+              <SkeletonBlock className="mx-auto h-10 w-48" />
+              <SkeletonBlock className="mx-auto h-6 w-24" />
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="space-y-4">
+        <SkeletonPanel title="Risk Summary by Level" />
+        <SkeletonPanel title="Hazard Class Summary" />
+      </div>
+
+      <section className="grid gap-4 xl:col-span-2 xl:grid-cols-3">
+        <SkeletonPanel title="Fire Score History" tall />
+        <SkeletonPanel title="Smoke Score History" tall />
+        <SkeletonPanel title="Roboflow Confidence History" tall />
+      </section>
+    </section>
+  );
+}
+
+function SkeletonPanel({ title, tall = false }: { title: string; tall?: boolean }) {
+  return (
+    <Card className="animate-pulse border-red-500/20">
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className={tall ? 'space-y-4 py-8' : 'space-y-3'}>
+          <SkeletonBlock className="h-4 w-3/4" />
+          <SkeletonBlock className="h-4 w-1/2" />
+          <SkeletonBlock className={tall ? 'h-28 w-full' : 'h-16 w-full'} />
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function SkeletonBlock({ className = '' }: { className?: string }) {
+  return <div data-testid="skeleton-block" className={`rounded-lg bg-red-300/15 shadow-inner shadow-red-950/40 ${className}`} />;
 }
 
 function HazardRadarCard({ data }: { data: DashboardData }) {
