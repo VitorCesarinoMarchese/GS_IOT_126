@@ -78,23 +78,21 @@ describe('App dashboard design routes', () => {
     renderPath(path);
 
     expect(screen.getByRole('heading', { name: new RegExp(heading, 'i') })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Mission Control/i })).toHaveAttribute('href', '/designs/mission-control');
-    expect(screen.getByRole('link', { name: /Habitat Ops/i })).toHaveAttribute('href', '/designs/habitat-ops');
-    expect(screen.getByRole('link', { name: /Orbital Radar/i })).toHaveAttribute('href', '/designs/orbital-radar');
-    expect(screen.getByRole('link', { name: /Emergency Wall/i })).toHaveAttribute('href', '/designs/emergency-wall');
   });
 
   it('uses Orbital Radar as the default design', () => {
     renderPath('/');
 
     expect(screen.getByRole('heading', { name: /Orbital Radar Board/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Orbital Radar/i })).toHaveClass('bg-red-500');
   });
 
-  it('uses red as the primary route accent', () => {
-    renderPath('/designs/mission-control');
+  it('does not render the design switcher component', () => {
+    renderPath('/designs/orbital-radar');
 
-    expect(screen.getByRole('link', { name: /Mission Control/i })).toHaveClass('bg-red-500');
+    expect(screen.queryByRole('navigation', { name: /dashboard design options/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Mission Control/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Habitat Ops/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Emergency Wall/i })).not.toBeInTheDocument();
   });
 
   it('does not call the latest endpoint directly', () => {

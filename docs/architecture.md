@@ -33,5 +33,5 @@ Webcam/vídeo
 - `vision/src/opencv_metrics.py`: calcula brilho, contraste, desfoque, smoke score, fire score, red/orange ratio e densidade de bordas.
 - `backend/internal/handlers`: endpoints REST.
 - `backend/internal/services`: persistência SQLite e resumos.
-- `frontend/src/pages/Dashboard.tsx`: quatro alternativas de dashboard com gráficos, resumos, filtro por período e preview de snapshot.
-- `frontend/src/components/DesignSwitcher.tsx`: navegação entre os layouts `/designs/mission-control`, `/designs/habitat-ops`, `/designs/orbital-radar` e `/designs/emergency-wall`.
+- `frontend/src/pages/Dashboard.tsx`: dashboard Orbital Radar principal e alternativas acessíveis diretamente por rota, com gráficos, resumos, filtro por período e preview de snapshot.
+- `frontend/src/App.tsx`: define a rota principal `/` como Orbital Radar e mantém rotas alternativas sem exibir seletor visual no dashboard.

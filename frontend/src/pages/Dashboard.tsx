@@ -4,7 +4,6 @@ import { Flame, Gauge, MoonStar, Orbit, RadioTower, ShieldAlert, Siren } from 'l
 import { BrightnessChart } from '../components/BrightnessChart';
 import { ConfidenceChart } from '../components/ConfidenceChart';
 import { ContrastChart } from '../components/ContrastChart';
-import { DesignSwitcher } from '../components/DesignSwitcher';
 import { DetectionTable } from '../components/DetectionTable';
 import { FireScoreChart } from '../components/FireScoreChart';
 import { LatestDetectionCards } from '../components/LatestDetectionCards';
@@ -179,7 +178,6 @@ interface ShellProps {
 function DashboardShell({ data, icon, eyebrow, title, subtitle, children, headerClassName, mainClassName = 'max-w-7xl' }: ShellProps) {
   return (
     <main className={`mx-auto flex ${mainClassName} flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8`}>
-      <DesignSwitcher />
       <header className={`flex flex-col gap-4 rounded-2xl border border-red-500/30 bg-slate-950/70 p-6 shadow-2xl shadow-red-950/30 lg:flex-row lg:items-center lg:justify-between ${headerClassName ?? ''}`}>
         <div>
           <div className="flex items-center gap-3 text-red-200">
