@@ -1,33 +1,33 @@
-# LunarDust Detector Vision Module
+# Módulo de Visão do LunarDust Detector
 
-Captures webcam or video frames, sends them to Roboflow for visibility classification, calculates explainable OpenCV metrics, and posts detection events to the Go backend.
+Captura frames de webcam ou vídeo, envia as imagens ao Roboflow para classificação de visibilidade, calcula métricas explicáveis com OpenCV e publica eventos de detecção no backend em Go.
 
-## Environment
+## Variáveis de ambiente
 
-Required for Roboflow primary classification:
+Obrigatórias para usar o Roboflow como classificador principal:
 
 ```sh
-export ROBOFLOW_API_KEY="your-key"
-export ROBOFLOW_MODEL_ID="your-model"
+export ROBOFLOW_API_KEY="sua-chave"
+export ROBOFLOW_MODEL_ID="seu-modelo"
 export ROBOFLOW_MODEL_VERSION="1"
 export ROBOFLOW_INFERENCE_URL="https://detect.roboflow.com"
 ```
 
-Optional runtime settings:
+Configurações opcionais de execução:
 
 ```sh
 export BACKEND_URL="http://localhost:8080"
 export DEVICE_ID="lunar-dust-camera-01"
-export VISION_SOURCE="0"              # webcam index or video path
+export VISION_SOURCE="0"              # índice da webcam ou caminho do vídeo
 export FRAME_SOURCE="webcam"
 export SEND_INTERVAL_SECONDS="3"
 export SAVE_HIGH_RISK_SNAPSHOTS="true"
 export ALLOW_OPENCV_FALLBACK="true"
 ```
 
-If Roboflow variables are missing, the module prints the missing names and uses OpenCV fallback when `ALLOW_OPENCV_FALLBACK=true`.
+Se variáveis do Roboflow estiverem ausentes, o módulo mostra os nomes faltantes e usa fallback com OpenCV quando `ALLOW_OPENCV_FALLBACK=true`.
 
-## Run
+## Executar
 
 ```sh
 cd vision
@@ -37,9 +37,9 @@ pip install -r requirements.txt
 python -m src.main
 ```
 
-Press `q` or `Ctrl+C` to stop the scan.
+Pressione `q` ou `Ctrl+C` para parar o scan.
 
-## Tests
+## Testes
 
 ```sh
 cd vision

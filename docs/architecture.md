@@ -1,36 +1,36 @@
-# LunarDust Detector Architecture
+# Arquitetura do LunarDust Detector
 
-## Problem
+## Problema
 
-Isolated and extreme environments can lose visibility because of dust, smoke, haze, low light, or camera blur. LunarDust Detector simulates a visual monitoring system for lunar bases, Mars habitats, mining areas, construction sites, laboratories, industrial spaces, and remote shelters.
+Ambientes isolados e extremos podem perder visibilidade por causa de poeira, fumaça, névoa, pouca luz ou desfoque da câmera. O LunarDust Detector simula um sistema de monitoramento visual para bases lunares, habitats em Marte, áreas de mineração, canteiros de obra, laboratórios, espaços industriais e abrigos remotos.
 
-## Proposed solution
+## Solução proposta
 
-The prototype captures frames, classifies visibility with Roboflow, calculates explainable OpenCV metrics, stores detection events in SQLite through a Go REST API, and visualizes mission telemetry in a React dashboard.
+O protótipo captura frames, classifica a visibilidade com Roboflow, calcula métricas explicáveis com OpenCV, armazena eventos de detecção em SQLite por meio de uma API REST em Go e visualiza a telemetria em um dashboard React com identidade de central de missão.
 
-## Stack
+## Tecnologias
 
-- Computer Vision: Python, OpenCV, NumPy, Roboflow hosted inference, HTTP REST
-- Backend: Go, Gin, SQLite, Goose migrations
-- Frontend: React, TypeScript, Tailwind CSS, shadcn-style components, Recharts
+- Visão Computacional: Python, OpenCV, NumPy, Roboflow hosted inference, HTTP REST
+- Backend: Go, Gin, SQLite, migrations com Goose
+- Frontend: React, TypeScript, Tailwind CSS, componentes no estilo shadcn/ui, Recharts
 
-## Data flow
+## Fluxo de dados
 
 ```txt
-Webcam/video
-  -> Python vision module
-  -> Roboflow classification + OpenCV metrics
+Webcam/vídeo
+  -> módulo de visão em Python
+  -> classificação Roboflow + métricas OpenCV
   -> POST /api/vision/detections
-  -> Go backend validation
-  -> SQLite vision_detections table
-  -> React Mission Control Dashboard
+  -> validação no backend Go
+  -> tabela SQLite vision_detections
+  -> Dashboard Mission Control em React
 ```
 
-## Main components
+## Componentes principais
 
-- `vision/src/main.py`: starts the environmental vision scan.
-- `vision/src/roboflow_client.py`: sends encoded frames to Roboflow.
-- `vision/src/opencv_metrics.py`: calculates brightness, contrast, blur, dust score, and edge density.
-- `backend/internal/handlers`: REST endpoints.
-- `backend/internal/services`: SQLite persistence and summaries.
-- `frontend/src/pages/Dashboard.tsx`: mission control dashboard with charts, summaries, period filter, and snapshot preview.
+- `vision/src/main.py`: inicia o scan ambiental por visão computacional.
+- `vision/src/roboflow_client.py`: envia frames codificados para o Roboflow.
+- `vision/src/opencv_metrics.py`: calcula brilho, contraste, desfoque, dust score e densidade de bordas.
+- `backend/internal/handlers`: endpoints REST.
+- `backend/internal/services`: persistência SQLite e resumos.
+- `frontend/src/pages/Dashboard.tsx`: dashboard com gráficos, resumos, filtro por período e preview de snapshot.

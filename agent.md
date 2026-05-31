@@ -1,22 +1,22 @@
-# LunarDust Detector Agent Instructions
+# Instruções do Agente para o LunarDust Detector
 
-## Project context
+## Contexto do projeto
 
-You are working on LunarDust Detector, a computer vision project with a space themed identity.
+Você está trabalhando no LunarDust Detector, um projeto de visão computacional com identidade temática espacial.
 
-The project simulates a visual monitoring system for detecting dust, smoke, low visibility, and poor environmental conditions in isolated or extreme environments such as lunar bases, Mars habitats, mining areas, construction sites, laboratories, industrial spaces, and remote shelters.
+O projeto simula um sistema de monitoramento visual para detectar poeira, fumaça, baixa visibilidade e condições ambientais ruins em ambientes isolados ou extremos, como bases lunares, habitats em Marte, áreas de mineração, canteiros de obra, laboratórios, espaços industriais e abrigos remotos.
 
-The project uses the Computer Vision track, not the IoT track.
+O projeto usa a trilha de Visão Computacional, não a trilha de IoT.
 
 ## Stack
 
-Computer Vision:
+Visão Computacional:
 
 - Python
 - OpenCV
 - NumPy
 - Roboflow
-- Roboflow Inference SDK or Roboflow hosted API
+- Roboflow Inference SDK ou API hospedada do Roboflow
 
 Backend:
 
@@ -33,66 +33,66 @@ Frontend:
 - Tailwind CSS
 - Recharts
 
-Communication:
+Comunicação:
 
-- HTTP REST only
-- Do not use MQTT
+- Apenas HTTP REST
+- Não usar MQTT
 
-## Core rules
+## Regras principais
 
-### 1. Follow TDD
+### 1. Seguir TDD
 
-Use test driven development for every meaningful feature.
+Use desenvolvimento orientado a testes para toda funcionalidade significativa.
 
-Expected workflow:
+Fluxo esperado:
 
-1. Write a failing test first.
-2. Implement the smallest amount of code needed to pass.
-3. Run the relevant test suite.
-4. Refactor only after tests pass.
-5. Keep tests readable and behavior focused.
+1. Escrever primeiro um teste que falha.
+2. Implementar a menor quantidade de código necessária para passar.
+3. Rodar a suíte de testes relevante.
+4. Refatorar somente depois que os testes passarem.
+5. Manter os testes legíveis e focados em comportamento.
 
-Backend tests must cover:
+Os testes do backend devem cobrir:
 
-- valid detection creation
-- invalid visibility status
-- invalid risk level
-- latest detection retrieval
-- period filtering
-- risk summary
-- status summary
-- metrics summary
-- high risk detection with imagePath
-- validation errors
+- criação de detecção válida
+- status de visibilidade inválido
+- nível de risco inválido
+- recuperação da detecção mais recente
+- filtro por período
+- resumo de risco
+- resumo de status
+- resumo de métricas
+- detecção de alto risco com imagePath
+- erros de validação
 
-Computer vision tests should cover pure logic where possible:
+Os testes de visão computacional devem cobrir lógica pura quando possível:
 
-- brightness calculation
-- contrast calculation
-- blur score calculation
-- edge density calculation
-- dust score calculation
-- risk classification
-- payload generation
-- graceful handling of missing Roboflow configuration
+- cálculo de brilho
+- cálculo de contraste
+- cálculo de blur score
+- cálculo de edge density
+- cálculo de dust score
+- classificação de risco
+- geração de payload
+- tratamento gracioso de configuração ausente do Roboflow
 
-Frontend tests should cover:
+Os testes do frontend devem cobrir:
 
-- rendering latest detection cards
-- rendering risk badges
-- rendering empty states
-- rendering error states
-- applying period filters
-- displaying historical charts
-- displaying detection table rows
+- renderização dos cards da última detecção
+- renderização dos badges de risco
+- renderização de estados vazios
+- renderização de estados de erro
+- aplicação de filtros por período
+- exibição de gráficos históricos
+- exibição de linhas na tabela de detecções
 
-### 2. Use small atomic git commits
+### 2. Usar commits pequenos e atômicos
 
-Use git throughout the implementation.
+Use git durante toda a implementação.
 
-Make small, focused commits after each coherent change.
+Faça commits pequenos e focados depois de cada alteração coerente.
 
-Good commit examples:
+Bons exemplos de commit:
 
 ```txt
 test: add detection validation cases
@@ -104,34 +104,34 @@ feat: render latest visibility cards
 docs: add Roboflow setup instructions
 ```
 
-Avoid large commits that mix unrelated changes.
+Evite commits grandes que misturam alterações não relacionadas.
 
-Before committing, check:
+Antes de commitar, verifique:
 
 ```sh
 git status
 git diff
 ```
 
-Run the relevant tests before each commit.
+Rode os testes relevantes antes de cada commit.
 
-### 3. Keep a space themed project identity
+### 3. Manter identidade espacial no projeto
 
-The project should visually and conceptually follow a clean space theme.
+O projeto deve seguir uma identidade visual e conceitual limpa com tema espacial.
 
-Use names, labels, copy, and UI elements inspired by:
+Use nomes, rótulos, textos e elementos de UI inspirados em:
 
-- lunar bases
-- Mars habitats
-- mission control
-- environmental telemetry
-- surface visibility
-- dust storms
-- remote operations
-- habitat safety
-- critical visibility alerts
+- bases lunares
+- habitats em Marte
+- central de missão
+- telemetria ambiental
+- visibilidade de superfície
+- tempestades de poeira
+- operações remotas
+- segurança de habitat
+- alertas críticos de visibilidade
 
-Suggested labels:
+Rótulos sugeridos:
 
 - LunarDust Detector
 - Mission Control Dashboard
@@ -143,43 +143,43 @@ Suggested labels:
 - Lunar Surface Visibility
 - Habitat Safety Monitor
 
-Do not make the theme distracting. The system must remain clear, academic, and easy to demonstrate.
+Não torne o tema distrativo. O sistema deve continuar claro, acadêmico e fácil de demonstrar.
 
-### 4. Ask questions when requirements are unclear
+### 4. Fazer perguntas quando os requisitos forem pouco claros
 
-Do not guess important requirements.
+Não adivinhe requisitos importantes.
 
-Ask for clarification when something is ambiguous, especially:
+Peça esclarecimento quando algo estiver ambíguo, especialmente:
 
-- Roboflow model type or credentials
-- whether to use hosted Roboflow or local inference
-- backend API behavior
-- database schema changes
-- frontend layout expectations
-- classification thresholds
-- snapshot storage
-- deployment expectations
-- documentation format
+- tipo de modelo ou credenciais do Roboflow
+- uso de Roboflow hospedado ou inferência local
+- comportamento da API do backend
+- mudanças no schema do banco de dados
+- expectativas de layout do frontend
+- limiares de classificação
+- armazenamento de snapshots
+- expectativas de deploy
+- formato da documentação
 
-When asking questions, be specific and provide options.
+Ao perguntar, seja específico e ofereça opções.
 
-Example:
+Exemplo:
 
 ```txt
-Should high risk snapshots be stored only as local file paths, or should the backend serve them through a static route?
+Os snapshots de alto risco devem ser armazenados apenas como caminhos locais, ou o backend deve servi-los por uma rota estática?
 ```
 
-### 5. Keep the solution simple
+### 5. Manter a solução simples
 
-Prefer simple, maintainable code over overengineering.
+Prefira código simples e sustentável em vez de overengineering.
 
-The project must be easy to run, explain, and demonstrate.
+O projeto deve ser fácil de executar, explicar e demonstrar.
 
-Do not introduce unnecessary services, queues, authentication, cloud infrastructure, or complex deployment unless explicitly requested.
+Não introduza serviços, filas, autenticação, infraestrutura cloud ou deploy complexo sem solicitação explícita.
 
-## Expected architecture
+## Arquitetura esperada
 
-Use this project structure:
+Use esta estrutura de projeto:
 
 ```txt
 lunar-dust-detector/
@@ -224,20 +224,20 @@ lunar-dust-detector/
     demonstration.md
 ```
 
-## Computer vision requirements
+## Requisitos de visão computacional
 
-Create a Python module that captures frames from a webcam or video file.
+Crie um módulo Python que capture frames de uma webcam ou arquivo de vídeo.
 
-The module must use both:
+O módulo deve usar ambos:
 
-- Roboflow for AI based visibility classification
-- OpenCV for explainable visual metrics
+- Roboflow para classificação de visibilidade baseada em IA
+- OpenCV para métricas visuais explicáveis
 
-Roboflow is the primary classifier.
+O Roboflow é o classificador principal.
 
-OpenCV provides supporting metrics that make the result easier to explain in the project presentation.
+O OpenCV fornece métricas de apoio para facilitar a explicação do resultado na apresentação do projeto.
 
-Allowed visibility statuses:
+Status de visibilidade permitidos:
 
 ```txt
 clear
@@ -246,7 +246,7 @@ dusty_or_smoky
 critical_visibility
 ```
 
-Allowed risk levels:
+Níveis de risco permitidos:
 
 ```txt
 low
@@ -254,7 +254,7 @@ medium
 high
 ```
 
-OpenCV metrics:
+Métricas do OpenCV:
 
 - brightness
 - contrast
@@ -262,21 +262,21 @@ OpenCV metrics:
 - dustScore
 - edgeDensity
 
-Recommended calculations:
+Cálculos recomendados:
 
-- brightness: grayscale average pixel intensity
-- contrast: grayscale standard deviation
-- blurScore: Laplacian variance
-- edgeDensity: percentage of Canny edge pixels
-- dustScore: combination of low contrast, reduced edge density, abnormal brightness, and blur score
+- brightness: média da intensidade dos pixels em escala de cinza
+- contrast: desvio padrão dos valores em escala de cinza
+- blurScore: variância do Laplaciano
+- edgeDensity: porcentagem de pixels de borda pelo Canny
+- dustScore: combinação de baixo contraste, baixa densidade de bordas, brilho anormal e blur score
 
-Keep the formulas simple and documented.
+Mantenha as fórmulas simples e documentadas.
 
-## Roboflow requirements
+## Requisitos do Roboflow
 
-Use Roboflow as an image classification model.
+Use Roboflow como modelo de classificação de imagem.
 
-Recommended classes:
+Classes recomendadas:
 
 ```txt
 clear
@@ -285,7 +285,7 @@ dusty_or_smoky
 critical_visibility
 ```
 
-The implementation must support configuration through environment variables:
+A implementação deve suportar configuração por variáveis de ambiente:
 
 ```txt
 ROBOFLOW_API_KEY
@@ -294,17 +294,17 @@ ROBOFLOW_MODEL_VERSION
 ROBOFLOW_INFERENCE_URL
 ```
 
-Do not hardcode secrets.
+Não hardcode segredos.
 
-If Roboflow credentials are missing, fail gracefully and explain what is missing.
+Se as credenciais do Roboflow estiverem ausentes, falhe graciosamente e explique o que está faltando.
 
-Optional fallback:
+Fallback opcional:
 
-If Roboflow is unavailable, the Python module may use OpenCV heuristics temporarily, but Roboflow must remain the intended primary classifier.
+Se o Roboflow estiver indisponível, o módulo Python pode usar heurísticas do OpenCV temporariamente, mas o Roboflow deve continuar sendo o classificador principal pretendido.
 
-## Detection payload
+## Payload de detecção
 
-The Python module must send detection events to the backend using HTTP REST.
+O módulo Python deve enviar eventos de detecção ao backend usando HTTP REST.
 
 Endpoint:
 
@@ -312,7 +312,7 @@ Endpoint:
 POST /api/vision/detections
 ```
 
-Example payload:
+Exemplo de payload:
 
 ```json
 {
@@ -331,45 +331,45 @@ Example payload:
 }
 ```
 
-Recommended behavior:
+Comportamento recomendado:
 
-- process frames continuously
-- send one detection every 2 to 5 seconds
-- always send immediately when riskLevel is high
-- optionally save high risk snapshots
+- processar frames continuamente
+- enviar uma detecção a cada 2 a 5 segundos
+- enviar imediatamente quando `riskLevel` for `high`
+- opcionalmente salvar snapshots de alto risco
 
-## Risk classification
+## Classificação de risco
 
-Risk level low:
+Nível de risco `low`:
 
-- visibilityStatus is clear
-- Roboflow confidence is acceptable
-- dustScore is low
-- brightness and contrast are within normal range
+- `visibilityStatus` é `clear`
+- confiança do Roboflow é aceitável
+- `dustScore` é baixo
+- brilho e contraste estão em faixa normal
 
-Risk level medium:
+Nível de risco `medium`:
 
-- visibilityStatus is low_light
-- visibilityStatus is dusty_or_smoky
-- dustScore is moderate
-- brightness is low
-- contrast is low
+- `visibilityStatus` é `low_light`
+- `visibilityStatus` é `dusty_or_smoky`
+- `dustScore` é moderado
+- brilho é baixo
+- contraste é baixo
 
-Risk level high:
+Nível de risco `high`:
 
-- visibilityStatus is critical_visibility
-- dustScore is high
-- brightness is extremely low
-- contrast is extremely low
-- Roboflow detects critical visibility with high confidence
+- `visibilityStatus` é `critical_visibility`
+- `dustScore` é alto
+- brilho é extremamente baixo
+- contraste é extremamente baixo
+- Roboflow detecta visibilidade crítica com alta confiança
 
-High risk takes priority over medium risk.
+Risco alto tem prioridade sobre risco médio.
 
-## Backend requirements
+## Requisitos do backend
 
-Use Go, Gin, SQLite, and Goose.
+Use Go, Gin, SQLite e Goose.
 
-Required endpoints:
+Endpoints obrigatórios:
 
 ```http
 POST /api/vision/detections
@@ -380,24 +380,24 @@ GET /api/vision/status-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
 GET /api/vision/metrics-summary?from=YYYY-MM-DD&to=YYYY-MM-DD
 ```
 
-The backend must:
+O backend deve:
 
-- validate incoming JSON
-- reject invalid visibilityStatus values
-- reject invalid riskLevel values
-- store valid detections in SQLite
-- return clear JSON responses
-- support period filters
-- support latest detection retrieval
-- support summaries for dashboard charts
+- validar JSON recebido
+- rejeitar valores inválidos de `visibilityStatus`
+- rejeitar valores inválidos de `riskLevel`
+- armazenar detecções válidas no SQLite
+- retornar respostas JSON claras
+- suportar filtros por período
+- suportar recuperação da última detecção
+- suportar resumos para gráficos do dashboard
 
-## Database requirements
+## Requisitos do banco de dados
 
-Use Goose migrations.
+Use migrations com Goose.
 
-Create a table named `vision_detections`.
+Crie uma tabela chamada `vision_detections`.
 
-Required fields:
+Campos obrigatórios:
 
 ```txt
 id integer primary key autoincrement
@@ -416,31 +416,31 @@ image_path text
 created_at datetime default current_timestamp
 ```
 
-## Frontend requirements
+## Requisitos do frontend
 
-Use React, TypeScript, shadcn/ui, Tailwind CSS, and Recharts.
+Use React, TypeScript, shadcn/ui, Tailwind CSS e Recharts.
 
-The dashboard must show:
+O dashboard deve mostrar:
 
-- latest visibility status
-- latest risk level
-- latest Roboflow confidence
-- latest brightness value
-- latest contrast value
-- latest dust score
-- latest blur score
-- latest edge density
-- historical chart for dust score
-- historical chart for brightness
-- historical chart for contrast
-- historical chart for confidence
-- risk summary by level
-- status summary by visibility class
-- detections table
-- period filter using from and to dates
-- latest high risk snapshot if available
+- status de visibilidade mais recente
+- nível de risco mais recente
+- confiança mais recente do Roboflow
+- valor mais recente de brilho
+- valor mais recente de contraste
+- dust score mais recente
+- blur score mais recente
+- edge density mais recente
+- gráfico histórico de dust score
+- gráfico histórico de brilho
+- gráfico histórico de contraste
+- gráfico histórico de confiança
+- resumo de risco por nível
+- resumo de status por classe de visibilidade
+- tabela de detecções
+- filtro por período usando datas `from` e `to`
+- snapshot de alto risco mais recente, se existir
 
-Suggested components:
+Componentes sugeridos:
 
 - Card
 - Badge
@@ -448,71 +448,71 @@ Suggested components:
 - Alert
 - Tabs
 - Date input
-- LineChart with Recharts
-- BarChart with Recharts
+- LineChart com Recharts
+- BarChart com Recharts
 
-The interface should look like a clean mission control dashboard for environmental visibility monitoring.
+A interface deve parecer uma central de missão limpa para monitoramento de visibilidade ambiental.
 
-Do not hardcode fake data in production components.
+Não hardcode dados falsos em componentes de produção.
 
-Mock data may be used only for frontend development if clearly separated.
+Dados mockados só podem ser usados para desenvolvimento do frontend se estiverem claramente separados.
 
-## Documentation requirements
+## Requisitos de documentação
 
-Create or update documentation covering:
+Crie ou atualize a documentação cobrindo:
 
-- problem description
-- proposed solution
-- technologies used
-- system architecture
-- Roboflow integration
-- OpenCV metrics
-- computer vision classification flow
-- REST endpoints
-- database schema
-- setup instructions
-- how to run the backend
-- how to run the vision module
-- how to configure Roboflow credentials
-- how to run the frontend
-- how to demonstrate the project
-- screenshot placeholders
-- video demonstration placeholder
+- descrição do problema
+- solução proposta
+- tecnologias usadas
+- arquitetura do sistema
+- integração com Roboflow
+- métricas do OpenCV
+- fluxo de classificação de visão computacional
+- endpoints REST
+- schema do banco de dados
+- instruções de setup
+- como rodar o backend
+- como rodar o módulo de visão
+- como configurar credenciais do Roboflow
+- como rodar o frontend
+- como demonstrar o projeto
+- placeholders de screenshots
+- placeholder de vídeo de demonstração
 
-Keep documentation concise and useful for academic delivery.
+Mantenha a documentação concisa e útil para entrega acadêmica.
 
-## Implementation priorities
+## Prioridades de implementação
 
-Follow this order:
+Siga esta ordem:
 
-1. Read this agent.md file.
-2. Create the project structure.
-3. Implement backend tests for detection validation and summaries.
-4. Implement the Goose migration.
-5. Implement backend models and risk validation.
-6. Implement Gin routes and handlers.
-7. Implement SQLite persistence.
-8. Implement Python OpenCV metrics.
-9. Implement Roboflow client.
-10. Implement classifier combining Roboflow and OpenCV results.
-11. Implement detection payload sender.
-12. Test webcam or video file processing.
-13. Implement React dashboard.
-14. Add charts and period filters.
-15. Add risk and status summaries.
-16. Add snapshot display if imagePath exists.
-17. Update documentation.
-18. Run all tests.
-19. Make small atomic git commits after coherent changes.
+1. Ler este arquivo `agent.md`.
+2. Criar a estrutura do projeto.
+3. Implementar testes do backend para validação de detecção e resumos.
+4. Implementar a migration do Goose.
+5. Implementar modelos do backend e validação de risco.
+6. Implementar rotas e handlers Gin.
+7. Implementar persistência SQLite.
+8. Implementar métricas OpenCV em Python.
+9. Implementar cliente Roboflow.
+10. Implementar classificador combinando Roboflow e OpenCV.
+11. Implementar envio de payload de detecção.
+12. Testar processamento de webcam ou arquivo de vídeo.
+13. Implementar dashboard React.
+14. Adicionar gráficos e filtros por período.
+15. Adicionar resumos de risco e status.
+16. Adicionar exibição de snapshot se `imagePath` existir.
+17. Atualizar documentação.
+18. Rodar todos os testes.
+19. Fazer pequenos commits atômicos após alterações coerentes.
 
-## Definition of done
+## Definição de pronto
 
-A task is done only when:
+Uma tarefa só está pronta quando:
 
-- tests are written and passing
-- implementation is complete
-- relevant documentation is updated
-- git commit is created
-- code remains simple and understandable
-- project keeps the space themed identity
-- the feature is easy to demonstrate
+- testes foram escritos e estão passando
+- implementação está completa
+- documentação relevante foi atualizada
+- commit git foi criado
+- o código continua simples e compreensível
+- o projeto mantém a identidade espacial
+- a funcionalidade é fácil de demonstrar

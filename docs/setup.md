@@ -1,12 +1,12 @@
-# Setup
+# Configuração e execução
 
-## Requirements
+## Requisitos
 
 - Go 1.22+
 - Python 3.11+
 - Node.js 20+
-- Webcam or video file
-- Roboflow API credentials for primary AI classification
+- Webcam ou arquivo de vídeo
+- Credenciais do Roboflow para a classificação principal por IA
 
 ## Backend
 
@@ -16,7 +16,7 @@ go test ./...
 go run ./cmd/api
 ```
 
-Optional environment:
+Variáveis opcionais:
 
 ```sh
 export PORT=8080
@@ -25,9 +25,9 @@ export MIGRATIONS_DIR=./migrations
 export SNAPSHOTS_DIR=../vision/snapshots
 ```
 
-Goose migrations run automatically at startup.
+As migrations do Goose rodam automaticamente ao iniciar o servidor.
 
-## Vision module
+## Módulo de visão computacional
 
 ```sh
 cd vision
@@ -38,12 +38,12 @@ python -m unittest discover -s tests
 python -m src.main
 ```
 
-Configuration:
+Configuração:
 
 ```sh
 export BACKEND_URL=http://localhost:8080
 export DEVICE_ID=lunar-dust-camera-01
-export VISION_SOURCE=0                 # webcam index or video path
+export VISION_SOURCE=0                 # índice da webcam ou caminho do vídeo
 export FRAME_SOURCE=webcam
 export SEND_INTERVAL_SECONDS=3
 export SAVE_HIGH_RISK_SNAPSHOTS=true
@@ -59,15 +59,15 @@ npm test
 npm run dev
 ```
 
-Optional environment:
+Variável opcional:
 
 ```sh
 export VITE_API_BASE_URL=http://localhost:8080
 ```
 
-Open the Vite URL and use the period filter to update charts and summaries.
+Abra a URL do Vite no navegador e use o filtro por período para atualizar gráficos e resumos.
 
-## Run all local checks
+## Rodar todas as verificações locais
 
 ```sh
 (cd backend && go test ./...)

@@ -1,22 +1,22 @@
-# Database Schema
+# Esquema do Banco de Dados
 
-Goose migration: `backend/migrations/00001_create_vision_detections.sql`
+Migration do Goose: `backend/migrations/00001_create_vision_detections.sql`
 
-Table: `vision_detections`
+Tabela: `vision_detections`
 
-| Field | Type | Notes |
+| Campo | Tipo | Observações |
 | --- | --- | --- |
-| id | integer | primary key autoincrement |
-| device_id | text | required |
-| visibility_status | text | required, validated by backend |
-| risk_level | text | required, validated by backend |
-| confidence | real | Roboflow confidence |
-| brightness | real | required |
-| contrast | real | required |
-| blur_score | real | optional |
-| dust_score | real | required |
-| edge_density | real | optional |
-| frame_source | text | required |
-| model_provider | text | `roboflow` or `opencv-fallback` |
-| image_path | text | optional high risk snapshot path |
-| created_at | datetime | defaults to current timestamp; payload `capturedAt` is stored here |
+| id | integer | chave primária autoincremento |
+| device_id | text | obrigatório |
+| visibility_status | text | obrigatório, validado pelo backend |
+| risk_level | text | obrigatório, validado pelo backend |
+| confidence | real | confiança retornada pelo Roboflow |
+| brightness | real | obrigatório |
+| contrast | real | obrigatório |
+| blur_score | real | opcional |
+| dust_score | real | obrigatório |
+| edge_density | real | opcional |
+| frame_source | text | obrigatório |
+| model_provider | text | `roboflow` ou `opencv-fallback` |
+| image_path | text | caminho opcional do snapshot de alto risco |
+| created_at | datetime | padrão `current_timestamp`; o valor `capturedAt` do payload é armazenado neste campo |

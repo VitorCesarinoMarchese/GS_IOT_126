@@ -1,37 +1,37 @@
-# Roboflow Integration
+# Integração com Roboflow
 
-## Intended model
+## Modelo pretendido
 
-Use a Roboflow image classification model with these classes:
+Use um modelo de classificação de imagens no Roboflow com estas classes:
 
 - `clear`
 - `low_light`
 - `dusty_or_smoky`
 - `critical_visibility`
 
-The model may be custom trained or selected from Roboflow Universe if suitable.
+O modelo pode ser treinado especificamente para o projeto ou selecionado no Roboflow Universe, se houver uma opção adequada.
 
-## Required environment variables
+## Variáveis de ambiente obrigatórias
 
 ```sh
-export ROBOFLOW_API_KEY="your-key"
-export ROBOFLOW_MODEL_ID="your-project-or-model-id"
+export ROBOFLOW_API_KEY="sua-chave"
+export ROBOFLOW_MODEL_ID="seu-projeto-ou-modelo"
 export ROBOFLOW_MODEL_VERSION="1"
 export ROBOFLOW_INFERENCE_URL="https://detect.roboflow.com"
 ```
 
-No secrets are hardcoded. Missing values are reported clearly at startup.
+Nenhum segredo é hardcoded no código. Valores ausentes são informados claramente na inicialização.
 
-## Hosted API behavior
+## Funcionamento da API hospedada
 
-`vision/src/roboflow_client.py` encodes each selected frame as JPEG and posts it to:
+`vision/src/roboflow_client.py` codifica cada frame selecionado como JPEG e faz um POST para:
 
 ```txt
 {ROBOFLOW_INFERENCE_URL}/{ROBOFLOW_MODEL_ID}/{ROBOFLOW_MODEL_VERSION}?api_key=...
 ```
 
-`ROBOFLOW_INFERENCE_URL` may also contain `{model_id}` and `{model_version}` placeholders for custom gateways.
+`ROBOFLOW_INFERENCE_URL` também pode conter placeholders `{model_id}` e `{model_version}` para gateways personalizados.
 
-## Expected response
+## Resposta esperada
 
-The client accepts common Roboflow classification response shapes, including `top`, `class`, dictionary predictions, or a predictions array with confidence values.
+O cliente aceita formatos comuns de resposta de classificação do Roboflow, incluindo `top`, `class`, dicionário de predictions ou array de predictions com valores de confiança.

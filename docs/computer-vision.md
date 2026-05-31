@@ -1,42 +1,42 @@
-# Computer Vision Flow
+# Fluxo de Visão Computacional
 
-## Capture
+## Captura
 
-`vision/src/camera.py` opens a webcam index or video path using OpenCV `VideoCapture`.
+`vision/src/camera.py` abre uma webcam ou um arquivo de vídeo usando `VideoCapture` do OpenCV.
 
-## Processing per relevant frame
+## Processamento por frame relevante
 
-1. Capture frame.
-2. Calculate OpenCV metrics.
-3. Send frame to Roboflow for primary classification.
-4. Combine Roboflow class and OpenCV metrics.
-5. Build backend payload.
-6. Send one detection every configured interval, or immediately for high risk.
-7. Save a snapshot for high risk when enabled.
+1. Captura o frame.
+2. Calcula métricas com OpenCV.
+3. Envia o frame ao Roboflow para classificação principal.
+4. Combina a classe do Roboflow com as métricas do OpenCV.
+5. Monta o payload para o backend.
+6. Envia uma detecção a cada intervalo configurado, ou imediatamente em caso de alto risco.
+7. Salva um snapshot quando o risco é alto e a opção está habilitada.
 
-## OpenCV metrics
+## Métricas do OpenCV
 
-- Brightness: average grayscale pixel intensity.
-- Contrast: standard deviation of grayscale values.
-- Blur score: Laplacian variance.
-- Edge density: percentage of Canny edge pixels.
-- Dust score: weighted 0-100 score from low contrast, reduced edge density, abnormal brightness, and blur.
+- Brilho: média da intensidade dos pixels em escala de cinza.
+- Contraste: desvio padrão dos valores em escala de cinza.
+- Blur score: variância do Laplaciano.
+- Edge density: porcentagem de pixels detectados como borda pelo Canny.
+- Dust score: pontuação de 0 a 100 calculada a partir de baixo contraste, baixa densidade de bordas, brilho anormal e desfoque.
 
-Interpretation:
+Interpretação:
 
-- High brightness with low contrast may indicate haze.
-- Low brightness may indicate low light.
-- Low edge density may indicate dust, smoke, or poor visibility.
-- Very low contrast may indicate critical visibility.
+- Brilho alto com baixo contraste pode indicar névoa ou poeira suspensa.
+- Brilho baixo pode indicar baixa luminosidade.
+- Baixa densidade de bordas pode indicar poeira, fumaça ou baixa visibilidade.
+- Contraste muito baixo pode indicar visibilidade crítica.
 
-## Risk model
+## Modelo de risco
 
-High risk takes priority.
+O risco alto tem prioridade sobre os demais.
 
-- `low`: clear status, acceptable confidence, low dust score, normal brightness/contrast.
-- `medium`: low light, dusty/smoky status, moderate dust score, low brightness, or low contrast.
-- `high`: critical visibility, high dust score, extremely low brightness, or extremely low contrast.
+- `low`: status claro, confiança aceitável, baixo dust score e brilho/contraste normais.
+- `medium`: baixa luz, status dusty/smoky, dust score moderado, baixo brilho ou baixo contraste.
+- `high`: visibilidade crítica, dust score alto, brilho extremamente baixo ou contraste extremamente baixo.
 
 ## Fallback
 
-Roboflow remains the intended primary classifier. If credentials or the service are unavailable and `ALLOW_OPENCV_FALLBACK=true`, the module temporarily classifies using OpenCV heuristics and marks `modelProvider` as `opencv-fallback`.
+O Roboflow continua sendo o classificador principal pretendido. Se as credenciais ou o serviço estiverem indisponíveis e `ALLOW_OPENCV_FALLBACK=true`, o módulo classifica temporariamente usando heurísticas do OpenCV e marca `modelProvider` como `opencv-fallback`.

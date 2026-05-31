@@ -1,11 +1,11 @@
 # LunarDust Detector
 
-Computer vision prototype for environmental visibility monitoring in isolated or extreme spaces.
+Protótipo de visão computacional para monitoramento de visibilidade ambiental em ambientes isolados ou extremos.
 
-- Roboflow AI classification
-- OpenCV explainable metrics
-- Go + Gin + SQLite backend
-- React Mission Control Dashboard
-- Historical charts, period filtering, summaries, and high risk snapshot support
+- Classificação por IA com Roboflow
+- Métricas explicáveis com OpenCV
+- Backend em Go + Gin + SQLite
+- Dashboard Mission Control em React
+- Gráficos históricos, filtro por período, resumos e suporte a snapshots de alto risco
 
-See `docs/setup.md` to run the project.
+Veja `docs/setup.md` para executar o projeto.

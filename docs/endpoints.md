@@ -1,10 +1,10 @@
-# REST Endpoints
+# Endpoints REST
 
-Base URL: `http://localhost:8080`
+URL base: `http://localhost:8080`
 
 ## POST `/api/vision/detections`
 
-Registers one vision detection event.
+Registra um evento de detecção visual.
 
 ```json
 {
@@ -24,30 +24,30 @@ Registers one vision detection event.
 }
 ```
 
-Allowed `visibilityStatus`: `clear`, `low_light`, `dusty_or_smoky`, `critical_visibility`.
-Allowed `riskLevel`: `low`, `medium`, `high`.
+Valores permitidos para `visibilityStatus`: `clear`, `low_light`, `dusty_or_smoky`, `critical_visibility`.
+Valores permitidos para `riskLevel`: `low`, `medium`, `high`.
 
 ## GET `/api/vision/detections/latest`
 
-Returns the latest detection.
+Retorna a detecção mais recente.
 
 ## GET `/api/vision/detections?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Returns detections filtered by period. `to` is inclusive for the selected date.
+Retorna detecções filtradas por período. A data `to` é inclusiva.
 
 ## GET `/api/vision/risk-summary?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Returns counts grouped by risk level.
+Retorna a contagem de detecções agrupada por nível de risco.
 
 ## GET `/api/vision/status-summary?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Returns counts grouped by visibility status.
+Retorna a contagem de detecções agrupada por status de visibilidade.
 
 ## GET `/api/vision/metrics-summary?from=YYYY-MM-DD&to=YYYY-MM-DD`
 
-Returns average brightness, contrast, blur score, dust score, edge density, and count.
+Retorna médias de brilho, contraste, blur score, dust score, edge density e a quantidade de registros.
 
-## Error format
+## Formato de erro
 
 ```json
 {

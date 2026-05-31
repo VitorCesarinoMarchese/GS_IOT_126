@@ -1,41 +1,41 @@
-# Demonstration Guide
+# Guia de Demonstração
 
-## Goal
+## Objetivo
 
-Show LunarDust Detector as a simple mission control prototype for environmental visibility monitoring.
+Apresentar o LunarDust Detector como um protótipo simples de central de missão para monitoramento de visibilidade ambiental.
 
-## Suggested script
+## Roteiro sugerido
 
-1. Start the backend.
-2. Start the React dashboard.
-3. Configure Roboflow credentials.
-4. Run the vision module with webcam or a video file.
-5. Show the latest visibility status and dust risk level updating.
-6. Explain the Roboflow class and OpenCV metrics.
-7. Trigger or simulate low visibility, smoke/dust, blur, or low light.
-8. Show high risk alert and snapshot path when available.
-9. Use the date period filter.
-10. Show historical charts, risk summary, status summary, and detection table.
+1. Iniciar o backend.
+2. Iniciar o dashboard React.
+3. Configurar as credenciais do Roboflow.
+4. Executar o módulo de visão com webcam ou arquivo de vídeo.
+5. Mostrar a atualização do status de visibilidade e do nível de risco de poeira.
+6. Explicar a classe retornada pelo Roboflow e as métricas do OpenCV.
+7. Simular ou provocar baixa visibilidade, fumaça/poeira, desfoque ou pouca luz.
+8. Mostrar o alerta de alto risco e o caminho do snapshot, quando disponível.
+9. Usar o filtro por período.
+10. Mostrar gráficos históricos, resumo de risco, resumo de status e tabela de detecções.
 
-## Screenshot placeholders
+## Placeholders de screenshots
 
-- `docs/screenshots/dashboard-overview.png` — Mission Control Dashboard.
-- `docs/screenshots/latest-detection.png` — Latest Detection cards.
-- `docs/screenshots/charts.png` — Dust, brightness, contrast, and confidence history.
-- `docs/screenshots/high-risk-snapshot.png` — Critical visibility snapshot.
+- `docs/screenshots/dashboard-overview.png` — visão geral do Mission Control Dashboard.
+- `docs/screenshots/latest-detection.png` — cards da última detecção.
+- `docs/screenshots/charts.png` — histórico de dust score, brilho, contraste e confiança.
+- `docs/screenshots/high-risk-snapshot.png` — snapshot de visibilidade crítica.
 
-## Video demonstration placeholder
+## Placeholder de vídeo de demonstração
 
-Add final video link here:
+Adicionar o link final do vídeo aqui:
 
 ```txt
 https://example.com/lunardust-detector-demo
 ```
 
-## Academic talking points
+## Pontos para apresentação acadêmica
 
-- Roboflow provides the AI classification.
-- OpenCV metrics make decisions explainable.
-- Go backend validates and persists detection events.
-- SQLite enables historical queries without extra infrastructure.
-- React dashboard summarizes mission safety status clearly.
+- O Roboflow fornece a classificação por IA.
+- As métricas do OpenCV tornam a decisão explicável.
+- O backend em Go valida e persiste os eventos de detecção.
+- O SQLite permite consultas históricas sem infraestrutura complexa.
+- O dashboard React resume claramente o status de segurança da missão.
