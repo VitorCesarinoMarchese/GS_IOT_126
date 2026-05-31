@@ -11,7 +11,7 @@ import (
 )
 
 func main() {
-	dbPath := envOrDefault("LUNARDUST_DB_PATH", "lunar_dust.db")
+	dbPath := envOrDefault("LUNARFIRE_DB_PATH", envOrDefault("LUNARDUST_DB_PATH", "lunar_fire.db"))
 	port := envOrDefault("PORT", "8080")
 	migrationsDir := envOrDefault("MIGRATIONS_DIR", database.MigrationsDir())
 	snapshotsDir := os.Getenv("SNAPSHOTS_DIR")
@@ -29,7 +29,7 @@ func main() {
 	gin.SetMode(envOrDefault("GIN_MODE", gin.ReleaseMode))
 	router := routes.NewRouterWithOptions(db, routes.Options{SnapshotsDir: snapshotsDir})
 
-	log.Printf("LunarDust Detector backend listening on :%s", port)
+	log.Printf("LunarFire Watch backend listening on :%s", port)
 	if err := router.Run(":" + port); err != nil {
 		log.Fatalf("run server: %v", err)
 	}

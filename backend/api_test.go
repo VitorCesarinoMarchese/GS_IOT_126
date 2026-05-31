@@ -16,20 +16,22 @@ import (
 )
 
 type detectionDTO struct {
-	ID               int64    `json:"id"`
-	DeviceID         string   `json:"deviceId"`
-	VisibilityStatus string   `json:"visibilityStatus"`
-	RiskLevel        string   `json:"riskLevel"`
-	Confidence       *float64 `json:"confidence"`
-	Brightness       float64  `json:"brightness"`
-	Contrast         float64  `json:"contrast"`
-	BlurScore        *float64 `json:"blurScore"`
-	DustScore        float64  `json:"dustScore"`
-	EdgeDensity      *float64 `json:"edgeDensity"`
-	FrameSource      string   `json:"frameSource"`
-	ModelProvider    string   `json:"modelProvider"`
-	ImagePath        *string  `json:"imagePath"`
-	CreatedAt        string   `json:"createdAt"`
+	ID             int64    `json:"id"`
+	DeviceID       string   `json:"deviceId"`
+	HazardStatus   string   `json:"hazardStatus"`
+	RiskLevel      string   `json:"riskLevel"`
+	Confidence     *float64 `json:"confidence"`
+	Brightness     float64  `json:"brightness"`
+	Contrast       float64  `json:"contrast"`
+	BlurScore      *float64 `json:"blurScore"`
+	SmokeScore     float64  `json:"smokeScore"`
+	FireScore      float64  `json:"fireScore"`
+	RedOrangeRatio *float64 `json:"redOrangeRatio"`
+	EdgeDensity    *float64 `json:"edgeDensity"`
+	FrameSource    string   `json:"frameSource"`
+	ModelProvider  string   `json:"modelProvider"`
+	ImagePath      *string  `json:"imagePath"`
+	CreatedAt      string   `json:"createdAt"`
 }
 
 type singleDetectionResponse struct {
@@ -43,10 +45,10 @@ type listDetectionResponse struct {
 }
 
 type countDTO struct {
-	Key              string `json:"key"`
-	RiskLevel        string `json:"riskLevel,omitempty"`
-	VisibilityStatus string `json:"visibilityStatus,omitempty"`
-	Count            int    `json:"count"`
+	Key          string `json:"key"`
+	RiskLevel    string `json:"riskLevel,omitempty"`
+	HazardStatus string `json:"hazardStatus,omitempty"`
+	Count        int    `json:"count"`
 }
 
 type countResponse struct {
@@ -55,12 +57,14 @@ type countResponse struct {
 
 type metricsSummaryResponse struct {
 	Data struct {
-		AverageBrightness  float64 `json:"averageBrightness"`
-		AverageContrast    float64 `json:"averageContrast"`
-		AverageBlurScore   float64 `json:"averageBlurScore"`
-		AverageDustScore   float64 `json:"averageDustScore"`
-		AverageEdgeDensity float64 `json:"averageEdgeDensity"`
-		Count              int     `json:"count"`
+		AverageBrightness     float64 `json:"averageBrightness"`
+		AverageContrast       float64 `json:"averageContrast"`
+		AverageBlurScore      float64 `json:"averageBlurScore"`
+		AverageSmokeScore     float64 `json:"averageSmokeScore"`
+		AverageFireScore      float64 `json:"averageFireScore"`
+		AverageRedOrangeRatio float64 `json:"averageRedOrangeRatio"`
+		AverageEdgeDensity    float64 `json:"averageEdgeDensity"`
+		Count                 int     `json:"count"`
 	} `json:"data"`
 }
 
@@ -68,7 +72,7 @@ func newTestRouter(t *testing.T) *gin.Engine {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 
-	dsn := fmt.Sprintf("file:lunar_dust_test_%d?mode=memory&cache=shared", time.Now().UnixNano())
+	dsn := fmt.Sprintf("file:lunar_fire_test_%d?mode=memory&cache=shared", time.Now().UnixNano())
 	db, err := database.Open(dsn)
 	if err != nil {
 		t.Fatalf("open test database: %v", err)
@@ -107,18 +111,20 @@ func decodeJSON[T any](t *testing.T, rr *httptest.ResponseRecorder) T {
 
 func validPayload(overrides map[string]any) string {
 	payload := map[string]any{
-		"deviceId":         "lunar-dust-camera-01",
-		"visibilityStatus": "dusty_or_smoky",
-		"riskLevel":        "medium",
-		"confidence":       0.91,
-		"brightness":       42.5,
-		"contrast":         18.7,
-		"blurScore":        120.3,
-		"dustScore":        71.2,
-		"edgeDensity":      0.14,
-		"frameSource":      "webcam",
-		"modelProvider":    "roboflow",
-		"capturedAt":       "2026-05-30T15:30:00Z",
+		"deviceId":       "lunar-fire-camera-01",
+		"hazardStatus":   "Smoke",
+		"riskLevel":      "medium",
+		"confidence":     0.91,
+		"brightness":     82.5,
+		"contrast":       33.2,
+		"blurScore":      150.4,
+		"smokeScore":     68.5,
+		"fireScore":      12.4,
+		"redOrangeRatio": 0.03,
+		"edgeDensity":    0.11,
+		"frameSource":    "webcam",
+		"modelProvider":  "roboflow",
+		"capturedAt":     "2026-05-30T15:30:00Z",
 	}
 	for key, value := range overrides {
 		payload[key] = value
@@ -127,7 +133,7 @@ func validPayload(overrides map[string]any) string {
 	return string(encoded)
 }
 
-func TestCreateDetectionStoresValidPayload(t *testing.T) {
+func TestCreateDetectionStoresValidFireSmokePayload(t *testing.T) {
 	router := newTestRouter(t)
 
 	rr := postDetection(t, router, validPayload(nil))
@@ -139,25 +145,25 @@ func TestCreateDetectionStoresValidPayload(t *testing.T) {
 	if body.Data.ID == 0 {
 		t.Fatalf("expected generated id")
 	}
-	if body.Data.VisibilityStatus != "dusty_or_smoky" || body.Data.RiskLevel != "medium" {
+	if body.Data.HazardStatus != "Smoke" || body.Data.RiskLevel != "medium" {
 		t.Fatalf("unexpected detection: %+v", body.Data)
 	}
-	if body.Data.Confidence == nil || *body.Data.Confidence != 0.91 {
-		t.Fatalf("expected confidence 0.91, got %+v", body.Data.Confidence)
+	if body.Data.SmokeScore != 68.5 || body.Data.FireScore != 12.4 {
+		t.Fatalf("expected fire/smoke metrics, got %+v", body.Data)
 	}
 }
 
-func TestCreateDetectionRejectsInvalidVisibilityStatus(t *testing.T) {
+func TestCreateDetectionRejectsInvalidHazardStatus(t *testing.T) {
 	router := newTestRouter(t)
 
-	rr := postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "foggy"}))
+	rr := postDetection(t, router, validPayload(map[string]any{"hazardStatus": "Dust"}))
 
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d", rr.Code)
 	}
 	body := decodeJSON[singleDetectionResponse](t, rr)
-	if body.Details["visibilityStatus"] == "" {
-		t.Fatalf("expected visibilityStatus validation detail, got %+v", body)
+	if body.Details["hazardStatus"] == "" {
+		t.Fatalf("expected hazardStatus validation detail, got %+v", body)
 	}
 }
 
@@ -177,8 +183,8 @@ func TestCreateDetectionRejectsInvalidRiskLevel(t *testing.T) {
 
 func TestLatestDetectionRetrieval(t *testing.T) {
 	router := newTestRouter(t)
-	postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "clear", "riskLevel": "low", "capturedAt": "2026-05-29T10:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "critical_visibility", "riskLevel": "high", "capturedAt": "2026-05-30T10:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"hazardStatus": "None", "riskLevel": "low", "capturedAt": "2026-05-29T10:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"hazardStatus": "Smoke and Fire", "riskLevel": "high", "capturedAt": "2026-05-30T10:00:00Z"}))
 
 	rr := request(t, router, http.MethodGet, "/api/vision/detections/latest", "")
 
@@ -186,15 +192,15 @@ func TestLatestDetectionRetrieval(t *testing.T) {
 		t.Fatalf("expected 200, got %d: %s", rr.Code, rr.Body.String())
 	}
 	body := decodeJSON[singleDetectionResponse](t, rr)
-	if body.Data.VisibilityStatus != "critical_visibility" || body.Data.RiskLevel != "high" {
-		t.Fatalf("expected latest high critical detection, got %+v", body.Data)
+	if body.Data.HazardStatus != "Smoke and Fire" || body.Data.RiskLevel != "high" {
+		t.Fatalf("expected latest high smoke and fire detection, got %+v", body.Data)
 	}
 }
 
 func TestDetectionsCanBeFilteredByPeriod(t *testing.T) {
 	router := newTestRouter(t)
 	postDetection(t, router, validPayload(map[string]any{"capturedAt": "2026-05-29T23:59:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"capturedAt": "2026-05-30T12:00:00Z", "dustScore": 55.0}))
+	postDetection(t, router, validPayload(map[string]any{"capturedAt": "2026-05-30T12:00:00Z", "smokeScore": 55.0}))
 	postDetection(t, router, validPayload(map[string]any{"capturedAt": "2026-05-31T00:01:00Z"}))
 
 	rr := request(t, router, http.MethodGet, "/api/vision/detections?from=2026-05-30&to=2026-05-30", "")
@@ -206,17 +212,17 @@ func TestDetectionsCanBeFilteredByPeriod(t *testing.T) {
 	if len(body.Data) != 1 {
 		t.Fatalf("expected one detection for selected period, got %d: %+v", len(body.Data), body.Data)
 	}
-	if body.Data[0].DustScore != 55.0 {
-		t.Fatalf("expected filtered detection dustScore 55, got %+v", body.Data[0])
+	if body.Data[0].SmokeScore != 55.0 {
+		t.Fatalf("expected filtered detection smokeScore 55, got %+v", body.Data[0])
 	}
 }
 
 func TestRiskSummaryGroupsDetectionsByRiskLevel(t *testing.T) {
 	router := newTestRouter(t)
-	postDetection(t, router, validPayload(map[string]any{"riskLevel": "low", "visibilityStatus": "clear", "capturedAt": "2026-05-30T08:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"riskLevel": "medium", "capturedAt": "2026-05-30T09:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"riskLevel": "medium", "capturedAt": "2026-05-30T10:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"riskLevel": "high", "visibilityStatus": "critical_visibility", "capturedAt": "2026-05-31T10:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"riskLevel": "low", "hazardStatus": "None", "capturedAt": "2026-05-30T08:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"riskLevel": "medium", "hazardStatus": "Smoke", "capturedAt": "2026-05-30T09:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"riskLevel": "medium", "hazardStatus": "Smoke", "capturedAt": "2026-05-30T10:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"riskLevel": "high", "hazardStatus": "Fire", "capturedAt": "2026-05-31T10:00:00Z"}))
 
 	rr := request(t, router, http.MethodGet, "/api/vision/risk-summary?from=2026-05-30&to=2026-05-30", "")
 
@@ -229,11 +235,11 @@ func TestRiskSummaryGroupsDetectionsByRiskLevel(t *testing.T) {
 	}
 }
 
-func TestStatusSummaryGroupsDetectionsByVisibilityStatus(t *testing.T) {
+func TestStatusSummaryGroupsDetectionsByHazardStatus(t *testing.T) {
 	router := newTestRouter(t)
-	postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "clear", "riskLevel": "low"}))
-	postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "low_light"}))
-	postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "low_light"}))
+	postDetection(t, router, validPayload(map[string]any{"hazardStatus": "None", "riskLevel": "low"}))
+	postDetection(t, router, validPayload(map[string]any{"hazardStatus": "Smoke"}))
+	postDetection(t, router, validPayload(map[string]any{"hazardStatus": "Smoke"}))
 
 	rr := request(t, router, http.MethodGet, "/api/vision/status-summary", "")
 
@@ -241,16 +247,16 @@ func TestStatusSummaryGroupsDetectionsByVisibilityStatus(t *testing.T) {
 		t.Fatalf("expected 200, got %d: %s", rr.Code, rr.Body.String())
 	}
 	counts := countMap(decodeJSON[countResponse](t, rr).Data)
-	if counts["clear"] != 1 || counts["low_light"] != 2 || counts["dusty_or_smoky"] != 0 || counts["critical_visibility"] != 0 {
-		t.Fatalf("unexpected status summary: %+v", counts)
+	if counts["None"] != 1 || counts["Smoke"] != 2 || counts["Fire"] != 0 || counts["Smoke and Fire"] != 0 {
+		t.Fatalf("unexpected hazard summary: %+v", counts)
 	}
 }
 
 func TestMetricsSummaryReturnsAveragesForSelectedPeriod(t *testing.T) {
 	router := newTestRouter(t)
-	postDetection(t, router, validPayload(map[string]any{"brightness": 40.0, "contrast": 10.0, "blurScore": 100.0, "dustScore": 50.0, "edgeDensity": 0.10, "capturedAt": "2026-05-30T08:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"brightness": 60.0, "contrast": 30.0, "blurScore": 200.0, "dustScore": 70.0, "edgeDensity": 0.20, "capturedAt": "2026-05-30T09:00:00Z"}))
-	postDetection(t, router, validPayload(map[string]any{"brightness": 100.0, "contrast": 100.0, "blurScore": 900.0, "dustScore": 5.0, "edgeDensity": 0.90, "capturedAt": "2026-05-31T09:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"brightness": 40.0, "contrast": 10.0, "blurScore": 100.0, "smokeScore": 50.0, "fireScore": 10.0, "redOrangeRatio": 0.10, "edgeDensity": 0.10, "capturedAt": "2026-05-30T08:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"brightness": 60.0, "contrast": 30.0, "blurScore": 200.0, "smokeScore": 70.0, "fireScore": 30.0, "redOrangeRatio": 0.20, "edgeDensity": 0.20, "capturedAt": "2026-05-30T09:00:00Z"}))
+	postDetection(t, router, validPayload(map[string]any{"brightness": 100.0, "contrast": 100.0, "blurScore": 900.0, "smokeScore": 5.0, "fireScore": 2.0, "redOrangeRatio": 0.90, "edgeDensity": 0.90, "capturedAt": "2026-05-31T09:00:00Z"}))
 
 	rr := request(t, router, http.MethodGet, "/api/vision/metrics-summary?from=2026-05-30&to=2026-05-30", "")
 
@@ -258,7 +264,7 @@ func TestMetricsSummaryReturnsAveragesForSelectedPeriod(t *testing.T) {
 		t.Fatalf("expected 200, got %d: %s", rr.Code, rr.Body.String())
 	}
 	body := decodeJSON[metricsSummaryResponse](t, rr)
-	if body.Data.Count != 2 || body.Data.AverageBrightness != 50.0 || body.Data.AverageContrast != 20.0 || body.Data.AverageBlurScore != 150.0 || body.Data.AverageDustScore != 60.0 || body.Data.AverageEdgeDensity != 0.15 {
+	if body.Data.Count != 2 || body.Data.AverageBrightness != 50.0 || body.Data.AverageContrast != 20.0 || body.Data.AverageBlurScore != 150.0 || body.Data.AverageSmokeScore != 60.0 || body.Data.AverageFireScore != 20.0 || body.Data.AverageRedOrangeRatio != 0.15 || body.Data.AverageEdgeDensity != 0.15 {
 		t.Fatalf("unexpected metrics summary: %+v", body.Data)
 	}
 }
@@ -267,7 +273,7 @@ func TestHighRiskDetectionStoresImagePath(t *testing.T) {
 	router := newTestRouter(t)
 	imagePath := "snapshots/high-risk-2026-05-30-153000.jpg"
 
-	rr := postDetection(t, router, validPayload(map[string]any{"visibilityStatus": "critical_visibility", "riskLevel": "high", "imagePath": imagePath}))
+	rr := postDetection(t, router, validPayload(map[string]any{"hazardStatus": "Fire", "riskLevel": "high", "imagePath": imagePath}))
 
 	if rr.Code != http.StatusCreated {
 		t.Fatalf("expected 201, got %d: %s", rr.Code, rr.Body.String())
@@ -281,13 +287,13 @@ func TestHighRiskDetectionStoresImagePath(t *testing.T) {
 func TestCreateDetectionReturnsValidationErrorsForMissingFields(t *testing.T) {
 	router := newTestRouter(t)
 
-	rr := postDetection(t, router, `{"visibilityStatus":"clear","riskLevel":"low"}`)
+	rr := postDetection(t, router, `{"hazardStatus":"None","riskLevel":"low"}`)
 
 	if rr.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d", rr.Code)
 	}
 	body := decodeJSON[singleDetectionResponse](t, rr)
-	if body.Error == "" || body.Details["deviceId"] == "" || body.Details["brightness"] == "" || body.Details["dustScore"] == "" {
+	if body.Error == "" || body.Details["deviceId"] == "" || body.Details["brightness"] == "" || body.Details["smokeScore"] == "" || body.Details["fireScore"] == "" {
 		t.Fatalf("expected field validation details, got %+v", body)
 	}
 }
@@ -300,7 +306,7 @@ func countMap(items []countDTO) map[string]int {
 			if item.RiskLevel != "" {
 				key = item.RiskLevel
 			} else {
-				key = item.VisibilityStatus
+				key = item.HazardStatus
 			}
 		}
 		out[key] = item.Count

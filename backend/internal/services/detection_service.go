@@ -37,18 +37,21 @@ func (service *DetectionService) Create(ctx context.Context, request models.Crea
 	createdAt := formatTime(detection.CreatedAt)
 
 	result, err := service.db.ExecContext(ctx, `
-INSERT INTO vision_detections (
-    device_id, visibility_status, risk_level, confidence, brightness, contrast,
-    blur_score, dust_score, edge_density, frame_source, model_provider, image_path, created_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+INSERT INTO hazard_detections (
+    device_id, hazard_status, risk_level, confidence, brightness, contrast,
+    blur_score, smoke_score, fire_score, red_orange_ratio, edge_density,
+    frame_source, model_provider, image_path, created_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		detection.DeviceID,
-		detection.VisibilityStatus,
+		detection.HazardStatus,
 		detection.RiskLevel,
 		nullableFloat(detection.Confidence),
 		detection.Brightness,
 		detection.Contrast,
 		nullableFloat(detection.BlurScore),
-		detection.DustScore,
+		detection.SmokeScore,
+		detection.FireScore,
+		nullableFloat(detection.RedOrangeRatio),
 		nullableFloat(detection.EdgeDensity),
 		detection.FrameSource,
 		detection.ModelProvider,
@@ -117,13 +120,13 @@ func (service *DetectionService) RiskSummary(ctx context.Context, filter PeriodF
 }
 
 func (service *DetectionService) StatusSummary(ctx context.Context, filter PeriodFilter) ([]models.CountSummary, error) {
-	counts, err := service.countBy(ctx, "visibility_status", filter)
+	counts, err := service.countBy(ctx, "hazard_status", filter)
 	if err != nil {
 		return nil, err
 	}
-	items := make([]models.CountSummary, 0, len(models.AllowedVisibilityStatuses))
-	for _, status := range models.AllowedVisibilityStatuses {
-		items = append(items, models.CountSummary{Key: status, VisibilityStatus: status, Count: counts[status]})
+	items := make([]models.CountSummary, 0, len(models.AllowedHazardStatuses))
+	for _, status := range models.AllowedHazardStatuses {
+		items = append(items, models.CountSummary{Key: status, HazardStatus: status, Count: counts[status]})
 	}
 	return items, nil
 }
@@ -136,29 +139,33 @@ SELECT
     AVG(brightness),
     AVG(contrast),
     AVG(blur_score),
-    AVG(dust_score),
+    AVG(smoke_score),
+    AVG(fire_score),
+    AVG(red_orange_ratio),
     AVG(edge_density)
-FROM vision_detections`+where, args...)
+FROM hazard_detections`+where, args...)
 
 	var count int
-	var brightness, contrast, blur, dust, edge sql.NullFloat64
-	if err := row.Scan(&count, &brightness, &contrast, &blur, &dust, &edge); err != nil {
+	var brightness, contrast, blur, smoke, fire, redOrange, edge sql.NullFloat64
+	if err := row.Scan(&count, &brightness, &contrast, &blur, &smoke, &fire, &redOrange, &edge); err != nil {
 		return models.MetricsSummary{}, err
 	}
 
 	return models.MetricsSummary{
-		AverageBrightness:  roundMetric(nullFloatValue(brightness)),
-		AverageContrast:    roundMetric(nullFloatValue(contrast)),
-		AverageBlurScore:   roundMetric(nullFloatValue(blur)),
-		AverageDustScore:   roundMetric(nullFloatValue(dust)),
-		AverageEdgeDensity: roundMetric(nullFloatValue(edge)),
-		Count:              count,
+		AverageBrightness:     roundMetric(nullFloatValue(brightness)),
+		AverageContrast:       roundMetric(nullFloatValue(contrast)),
+		AverageBlurScore:      roundMetric(nullFloatValue(blur)),
+		AverageSmokeScore:     roundMetric(nullFloatValue(smoke)),
+		AverageFireScore:      roundMetric(nullFloatValue(fire)),
+		AverageRedOrangeRatio: roundMetric(nullFloatValue(redOrange)),
+		AverageEdgeDensity:    roundMetric(nullFloatValue(edge)),
+		Count:                 count,
 	}, nil
 }
 
 func (service *DetectionService) countBy(ctx context.Context, column string, filter PeriodFilter) (map[string]int, error) {
 	where, args := buildPeriodWhere(filter)
-	query := fmt.Sprintf("SELECT %s, COUNT(*) FROM vision_detections%s GROUP BY %s", column, where, column)
+	query := fmt.Sprintf("SELECT %s, COUNT(*) FROM hazard_detections%s GROUP BY %s", column, where, column)
 	rows, err := service.db.QueryContext(ctx, query, args...)
 	if err != nil {
 		return nil, err
@@ -178,9 +185,10 @@ func (service *DetectionService) countBy(ctx context.Context, column string, fil
 }
 
 func selectDetectionSQL() string {
-	return `SELECT id, device_id, visibility_status, risk_level, confidence, brightness, contrast,
-    blur_score, dust_score, edge_density, frame_source, model_provider, image_path, created_at
-FROM vision_detections`
+	return `SELECT id, device_id, hazard_status, risk_level, confidence, brightness, contrast,
+    blur_score, smoke_score, fire_score, red_orange_ratio, edge_density,
+    frame_source, model_provider, image_path, created_at
+FROM hazard_detections`
 }
 
 type scanner interface {
@@ -189,20 +197,22 @@ type scanner interface {
 
 func scanDetection(row scanner) (models.Detection, error) {
 	var detection models.Detection
-	var confidence, blurScore, edgeDensity sql.NullFloat64
+	var confidence, blurScore, redOrangeRatio, edgeDensity sql.NullFloat64
 	var imagePath sql.NullString
 	var createdAt string
 
 	if err := row.Scan(
 		&detection.ID,
 		&detection.DeviceID,
-		&detection.VisibilityStatus,
+		&detection.HazardStatus,
 		&detection.RiskLevel,
 		&confidence,
 		&detection.Brightness,
 		&detection.Contrast,
 		&blurScore,
-		&detection.DustScore,
+		&detection.SmokeScore,
+		&detection.FireScore,
+		&redOrangeRatio,
 		&edgeDensity,
 		&detection.FrameSource,
 		&detection.ModelProvider,
@@ -214,6 +224,7 @@ func scanDetection(row scanner) (models.Detection, error) {
 
 	detection.Confidence = floatPtrFromNull(confidence)
 	detection.BlurScore = floatPtrFromNull(blurScore)
+	detection.RedOrangeRatio = floatPtrFromNull(redOrangeRatio)
 	detection.EdgeDensity = floatPtrFromNull(edgeDensity)
 	detection.ImagePath = stringPtrFromNull(imagePath)
 	detection.CreatedAt = parseDBTime(createdAt)

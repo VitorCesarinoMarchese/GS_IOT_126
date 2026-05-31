@@ -14,7 +14,7 @@ import (
 
 func Open(dsn string) (*sql.DB, error) {
 	if dsn == "" {
-		dsn = "lunar_dust.db"
+		dsn = "lunar_fire.db"
 	}
 
 	db, err := sql.Open("sqlite", dsn)
@@ -80,7 +80,7 @@ func hasMigration(dir string) bool {
 
 func DSNFromPath(path string) string {
 	if path == "" {
-		path = "lunar_dust.db"
+		path = "lunar_fire.db"
 	}
 	if strings.HasPrefix(path, "file:") || strings.Contains(path, "?") {
 		return path
