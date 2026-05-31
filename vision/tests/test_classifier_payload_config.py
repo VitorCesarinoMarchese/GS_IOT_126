@@ -10,7 +10,7 @@ from src.payload import build_detection_payload
 
 
 class ClassifierTest(unittest.TestCase):
-    def test_roboflow_prediction_is_primary_and_fire_is_high_risk(self):
+    def test_high_confidence_fire_signal_maps_to_backend_high(self):
         metrics = VisionMetrics(
             brightness=100.0,
             contrast=35.0,
@@ -26,10 +26,11 @@ class ClassifierTest(unittest.TestCase):
             metrics,
         )
 
-        self.assertEqual(result.hazard_status, "Fire")
+        self.assertEqual(result.hazard_status, "Smoke and Fire")
         self.assertEqual(result.risk_level, "high")
         self.assertEqual(result.model_provider, "roboflow")
         self.assertEqual(result.confidence, 0.92)
+        self.assertEqual(result.classified_risk_level, "critical")
 
     def test_smoke_and_fire_takes_high_risk_priority(self):
         metrics = VisionMetrics(
@@ -50,7 +51,7 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(result.hazard_status, "Smoke and Fire")
         self.assertEqual(result.risk_level, "high")
 
-    def test_fire_prediction_without_fire_visual_evidence_is_downgraded(self):
+    def test_low_confidence_fire_prediction_is_downgraded(self):
         metrics = VisionMetrics(
             brightness=110.0,
             contrast=42.0,
@@ -62,7 +63,7 @@ class ClassifierTest(unittest.TestCase):
         )
 
         result = classify_detection(
-            RoboflowPrediction(hazard_status="Fire", confidence=0.91),
+            RoboflowPrediction(hazard_status="Fire", confidence=0.15),
             metrics,
         )
 
@@ -70,7 +71,7 @@ class ClassifierTest(unittest.TestCase):
         self.assertEqual(result.risk_level, "low")
         self.assertEqual(result.model_provider, "roboflow")
 
-    def test_smoke_and_fire_without_fire_visual_evidence_keeps_only_smoke(self):
+    def test_separate_roboflow_scores_keep_only_smoke_when_fire_is_low(self):
         metrics = VisionMetrics(
             brightness=120.0,
             contrast=22.0,
@@ -82,12 +83,55 @@ class ClassifierTest(unittest.TestCase):
         )
 
         result = classify_detection(
-            RoboflowPrediction(hazard_status="Smoke and Fire", confidence=0.88),
+            RoboflowPrediction(hazard_status="Smoke and Fire", confidence=0.88, smoke_confidence=75.0, fire_confidence=0.0),
             metrics,
         )
 
         self.assertEqual(result.hazard_status, "Smoke")
         self.assertEqual(result.risk_level, "medium")
+
+    def test_roboflow_scores_prevent_low_confidence_smoke_and_fire_alert(self):
+        metrics = VisionMetrics(
+            brightness=110.0,
+            contrast=42.0,
+            blur_score=90.0,
+            smoke_score=45.0,
+            fire_score=15.0,
+            red_orange_ratio=0.02,
+            edge_density=0.05,
+        )
+
+        result = classify_detection(
+            RoboflowPrediction(hazard_status="Smoke and Fire", confidence=0.90, smoke_confidence=45.0, fire_confidence=15.0),
+            metrics,
+        )
+
+        self.assertEqual(result.hazard_status, "None")
+        self.assertEqual(result.risk_level, "low")
+        self.assertEqual(result.raw_smoke_score, 45.0)
+        self.assertEqual(result.raw_fire_score, 15.0)
+        self.assertEqual(result.classified_hazard_status, "None")
+        self.assertEqual(result.classified_risk_level, "low")
+
+    def test_critical_internal_risk_maps_to_backend_high(self):
+        metrics = VisionMetrics(
+            brightness=140.0,
+            contrast=55.0,
+            blur_score=130.0,
+            smoke_score=40.0,
+            fire_score=85.0,
+            red_orange_ratio=0.18,
+            edge_density=0.09,
+        )
+
+        result = classify_detection(
+            RoboflowPrediction(hazard_status="Fire", confidence=0.92, smoke_confidence=40.0, fire_confidence=85.0),
+            metrics,
+        )
+
+        self.assertEqual(result.hazard_status, "Smoke and Fire")
+        self.assertEqual(result.risk_level, "high")
+        self.assertEqual(result.classified_risk_level, "critical")
 
     def test_fallback_heuristics_classify_smoke_when_roboflow_missing(self):
         metrics = VisionMetrics(

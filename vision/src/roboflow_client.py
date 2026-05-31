@@ -8,7 +8,14 @@ from typing import Any
 import cv2
 import requests
 
-from src.classifier import RoboflowPrediction
+from src.classifier import (
+    HAZARD_FIRE,
+    HAZARD_SMOKE,
+    HAZARD_SMOKE_AND_FIRE,
+    RoboflowPrediction,
+    normalize_hazard_status,
+    normalize_score,
+)
 from src.config import RoboflowConfig
 
 
@@ -53,33 +60,101 @@ class RoboflowClient:
 
 def parse_prediction(data: dict[str, Any]) -> RoboflowPrediction:
     """Parse common Roboflow classification response shapes."""
+    class_scores = extract_class_scores(data)
+
     if "top" in data:
-        return RoboflowPrediction(
+        return build_prediction(
             hazard_status=str(data["top"]),
-            confidence=float(data.get("confidence", data.get("top_confidence", 0.0))),
+            confidence=float(data.get("confidence", data.get("top_confidence", score_for_class(class_scores, str(data["top"]))))),
+            class_scores=class_scores,
         )
 
-    predictions = data.get("predictions")
-    if isinstance(predictions, dict):
-        # Some classification responses use {"class": {"confidence": ...}}.
-        best_class = None
-        best_confidence = -1.0
-        for class_name, value in predictions.items():
-            confidence = float(value.get("confidence", value) if isinstance(value, dict) else value)
-            if confidence > best_confidence:
-                best_class = class_name
-                best_confidence = confidence
-        if best_class is not None:
-            return RoboflowPrediction(str(best_class), best_confidence)
-
-    if isinstance(predictions, list) and predictions:
-        best = max(predictions, key=lambda item: float(item.get("confidence", 0.0)))
-        return RoboflowPrediction(
-            hazard_status=str(best.get("class", best.get("label", ""))),
-            confidence=float(best.get("confidence", 0.0)),
-        )
+    if class_scores:
+        best_class, best_score = max(class_scores.items(), key=lambda item: item[1])
+        return build_prediction(best_class, best_score / 100.0, class_scores)
 
     if "class" in data:
-        return RoboflowPrediction(str(data["class"]), float(data.get("confidence", 0.0)))
+        return build_prediction(
+            hazard_status=str(data["class"]),
+            confidence=float(data.get("confidence", 0.0)),
+            class_scores=class_scores,
+        )
 
     raise RuntimeError(f"could not parse Roboflow response: {data}")
+
+
+def build_prediction(hazard_status: str, confidence: float, class_scores: dict[str, float]) -> RoboflowPrediction:
+    smoke_confidence, fire_confidence = smoke_fire_signals(class_scores)
+
+    if smoke_confidence is None and fire_confidence is None:
+        smoke_confidence, fire_confidence = fallback_signals_from_top_class(hazard_status, confidence)
+
+    return RoboflowPrediction(
+        hazard_status=hazard_status,
+        confidence=confidence,
+        smoke_confidence=smoke_confidence,
+        fire_confidence=fire_confidence,
+    )
+
+
+def extract_class_scores(data: dict[str, Any]) -> dict[str, float]:
+    predictions = data.get("predictions")
+    scores: dict[str, float] = {}
+
+    if isinstance(predictions, dict):
+        for class_name, value in predictions.items():
+            scores[str(class_name)] = max(scores.get(str(class_name), 0.0), score_from_value(value))
+
+    if isinstance(predictions, list):
+        for item in predictions:
+            if not isinstance(item, dict):
+                continue
+            class_name = item.get("class", item.get("label"))
+            if not class_name:
+                continue
+            scores[str(class_name)] = max(scores.get(str(class_name), 0.0), score_from_value(item))
+
+    return scores
+
+
+def score_from_value(value: Any) -> float:
+    if isinstance(value, dict):
+        value = value.get("confidence", value.get("score", 0.0))
+    return normalize_score(float(value))
+
+
+def smoke_fire_signals(class_scores: dict[str, float]) -> tuple[float | None, float | None]:
+    smoke_confidence: float | None = None
+    fire_confidence: float | None = None
+
+    for class_name, score in class_scores.items():
+        normalized_status = normalize_hazard_status(class_name)
+        if normalized_status == HAZARD_SMOKE:
+            smoke_confidence = max(smoke_confidence or 0.0, score)
+        elif normalized_status == HAZARD_FIRE:
+            fire_confidence = max(fire_confidence or 0.0, score)
+        elif normalized_status == HAZARD_SMOKE_AND_FIRE:
+            smoke_confidence = max(smoke_confidence or 0.0, score)
+            fire_confidence = max(fire_confidence or 0.0, score)
+
+    return smoke_confidence, fire_confidence
+
+
+def fallback_signals_from_top_class(hazard_status: str, confidence: float) -> tuple[float, float]:
+    confidence_score = normalize_score(confidence)
+    normalized_status = normalize_hazard_status(hazard_status)
+
+    if normalized_status == HAZARD_SMOKE:
+        return confidence_score, 0.0
+    if normalized_status == HAZARD_FIRE:
+        return 0.0, confidence_score
+    if normalized_status == HAZARD_SMOKE_AND_FIRE:
+        return confidence_score, confidence_score
+    return 0.0, 0.0
+
+
+def score_for_class(class_scores: dict[str, float], hazard_status: str) -> float:
+    for class_name, score in class_scores.items():
+        if normalize_hazard_status(class_name) == normalize_hazard_status(hazard_status):
+            return score / 100.0
+    return 0.0

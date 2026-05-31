@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from src.decision import LunarFireDecision, LunarFireDecisionEngine, backend_risk_level, classify_lunarfire
 from src.opencv_metrics import VisionMetrics
 
 HAZARD_FIRE = "Fire"
@@ -19,14 +20,14 @@ ALLOWED_HAZARD_STATUSES = {
 }
 
 ALLOWED_RISK_LEVELS = {"low", "medium", "high"}
-FIRE_VISUAL_EVIDENCE_THRESHOLD = 10.0
-SMOKE_VISUAL_EVIDENCE_THRESHOLD = 45.0
 
 
 @dataclass(frozen=True)
 class RoboflowPrediction:
     hazard_status: str
     confidence: float
+    smoke_confidence: float | None = None
+    fire_confidence: float | None = None
 
 
 @dataclass(frozen=True)
@@ -36,45 +37,77 @@ class DetectionResult:
     confidence: float
     metrics: VisionMetrics
     model_provider: str
+    raw_smoke_score: float
+    raw_fire_score: float
+    smoothed_smoke_score: float
+    smoothed_fire_score: float
+    classified_hazard_status: str
+    classified_risk_level: str
 
 
 def classify_detection(
     prediction: RoboflowPrediction | None,
     metrics: VisionMetrics,
+    decision_engine: LunarFireDecisionEngine | None = None,
 ) -> DetectionResult:
-    """Usa Roboflow como classificador principal e OpenCV para explicar risco."""
+    """Usa Roboflow como sinal bruto e aplica decisão segura antes do alerta."""
     normalized_status = normalize_hazard_status(prediction.hazard_status) if prediction else None
-    if prediction and normalized_status in ALLOWED_HAZARD_STATUSES:
-        hazard_status = apply_opencv_sanity_check(normalized_status, metrics)
-        confidence = normalize_confidence(prediction.confidence)
-        provider = "roboflow"
-    else:
+    if not prediction or normalized_status not in ALLOWED_HAZARD_STATUSES:
         return classify_with_heuristics(metrics)
 
-    risk_level = determine_risk_level(hazard_status, metrics)
+    raw_smoke_score, raw_fire_score = roboflow_signal_scores(prediction)
+    decision = make_lunarfire_decision(raw_smoke_score, raw_fire_score, decision_engine)
+
     return DetectionResult(
-        hazard_status=hazard_status,
-        risk_level=risk_level,
-        confidence=confidence,
+        hazard_status=decision.final_hazard_status,
+        risk_level=backend_risk_level(decision.final_risk_level),
+        confidence=normalize_confidence(prediction.confidence),
         metrics=metrics,
-        model_provider=provider,
+        model_provider="roboflow",
+        raw_smoke_score=decision.raw_smoke_score,
+        raw_fire_score=decision.raw_fire_score,
+        smoothed_smoke_score=decision.smoothed_smoke_score,
+        smoothed_fire_score=decision.smoothed_fire_score,
+        classified_hazard_status=decision.classified_hazard_status,
+        classified_risk_level=decision.classified_risk_level,
     )
 
 
-def apply_opencv_sanity_check(status: str, metrics: VisionMetrics) -> str:
-    """Remove fire classes when OpenCV sees no visual evidence of flames."""
-    if metrics.fire_score >= FIRE_VISUAL_EVIDENCE_THRESHOLD:
-        return status
+def make_lunarfire_decision(
+    raw_smoke_score: float,
+    raw_fire_score: float,
+    decision_engine: LunarFireDecisionEngine | None,
+) -> LunarFireDecision:
+    if decision_engine is not None:
+        return decision_engine.process(smoke=raw_smoke_score, fire=raw_fire_score)
 
-    if status == HAZARD_FIRE:
-        return HAZARD_NONE
+    classified_status, classified_risk = classify_lunarfire(raw_smoke_score, raw_fire_score)
+    return LunarFireDecision(
+        raw_smoke_score=round(raw_smoke_score, 2),
+        raw_fire_score=round(raw_fire_score, 2),
+        smoothed_smoke_score=round(raw_smoke_score, 2),
+        smoothed_fire_score=round(raw_fire_score, 2),
+        classified_hazard_status=classified_status,
+        classified_risk_level=classified_risk,
+        final_hazard_status=classified_status,
+        final_risk_level=classified_risk,
+    )
 
-    if status == HAZARD_SMOKE_AND_FIRE:
-        if metrics.smoke_score >= SMOKE_VISUAL_EVIDENCE_THRESHOLD:
-            return HAZARD_SMOKE
-        return HAZARD_NONE
 
-    return status
+def roboflow_signal_scores(prediction: RoboflowPrediction) -> tuple[float, float]:
+    if prediction.smoke_confidence is not None or prediction.fire_confidence is not None:
+        return normalize_score(prediction.smoke_confidence or 0.0), normalize_score(prediction.fire_confidence or 0.0)
+
+    confidence_score = normalize_confidence(prediction.confidence) * 100.0
+    normalized_status = normalize_hazard_status(prediction.hazard_status)
+
+    if normalized_status == HAZARD_FIRE:
+        return 0.0, confidence_score
+    if normalized_status == HAZARD_SMOKE:
+        return confidence_score, 0.0
+    if normalized_status == HAZARD_SMOKE_AND_FIRE:
+        return confidence_score, confidence_score
+    return 0.0, 0.0
 
 
 def classify_with_heuristics(metrics: VisionMetrics) -> DetectionResult:
@@ -87,6 +120,12 @@ def classify_with_heuristics(metrics: VisionMetrics) -> DetectionResult:
         confidence=0.0,
         metrics=metrics,
         model_provider="opencv-fallback",
+        raw_smoke_score=metrics.smoke_score,
+        raw_fire_score=metrics.fire_score,
+        smoothed_smoke_score=metrics.smoke_score,
+        smoothed_fire_score=metrics.fire_score,
+        classified_hazard_status=hazard_status,
+        classified_risk_level=risk_level,
     )
 
 
@@ -130,3 +169,10 @@ def normalize_confidence(value: float) -> float:
     if value > 1.0:
         value = value / 100.0
     return round(max(0.0, min(1.0, value)), 4)
+
+
+def normalize_score(value: float) -> float:
+    value = float(value)
+    if 0.0 <= value <= 1.0:
+        value *= 100.0
+    return round(max(0.0, min(100.0, value)), 2)
