@@ -7,7 +7,7 @@ Apresentar o LunarFire Watch como um protótipo simples de central de missão pa
 ## Roteiro sugerido
 
 1. Iniciar o backend.
-2. Iniciar o dashboard React e abrir uma das rotas de design disponíveis.
+2. Iniciar o dashboard React e abrir `/`, que usa o layout Orbital Radar por padrão.
 3. Configurar as credenciais do Roboflow.
 4. Executar o módulo de visão com webcam ou arquivo de vídeo.
 5. Mostrar a atualização da classe de perigo (`Fire`, `Smoke`, `None`, `Smoke and Fire`) e do nível de risco.
@@ -15,14 +15,15 @@ Apresentar o LunarFire Watch como um protótipo simples de central de missão pa
 7. Simular ou demonstrar cenas com fumaça, fogo, ambos ou nenhuma ameaça.
 8. Mostrar o alerta de alto risco e o caminho do snapshot, quando disponível.
 9. Usar o filtro por período.
-10. Comparar os quatro layouts do frontend e escolher o mais claro para a apresentação.
-11. Mostrar gráficos históricos, resumo de risco, resumo por classe e tabela de detecções.
+10. Mostrar o skeleton loading e a animação de radar enquanto a telemetria carrega.
+11. Usar o layout Orbital Radar como visual principal da apresentação.
+12. Mostrar gráficos históricos, resumo de risco, resumo por classe e tabela de detecções.
 
 ## Rotas alternativas do dashboard
 
 - `/designs/mission-control` — layout principal, com visão geral equilibrada.
 - `/designs/habitat-ops` — layout operacional, com cards críticos na lateral.
-- `/designs/orbital-radar` — layout com destaque central para status de perigo.
+- `/designs/orbital-radar` — layout escolhido como principal, com destaque central para status de perigo e skeleton loading animado.
 - `/designs/emergency-wall` — layout de alto contraste para alerta emergencial.
 
 Todos usam vermelho como cor primária.

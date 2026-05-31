@@ -8,4 +8,4 @@ Protótipo de visão computacional para detecção de **fogo e fumaça** em ambi
 - Dashboard Mission Control em React com 4 alternativas de layout
 - Gráficos históricos, filtro por período, resumos e suporte a snapshots de alto risco
 
-Veja `docs/setup.md` para executar o projeto. Rotas de design: `/designs/mission-control`, `/designs/habitat-ops`, `/designs/orbital-radar` e `/designs/emergency-wall`.
+Veja `docs/setup.md` para executar o projeto. O layout principal é o Orbital Radar em `/`; as rotas alternativas continuam disponíveis em `/designs/mission-control`, `/designs/habitat-ops`, `/designs/orbital-radar` e `/designs/emergency-wall`.

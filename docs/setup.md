@@ -67,7 +67,9 @@ export VITE_API_BASE_URL=http://localhost:8080
 
 Abra a URL do Vite no navegador e use o filtro por período para atualizar gráficos e resumos.
 
-Rotas de layout disponíveis para escolher o visual final do dashboard:
+O layout escolhido como principal é o **Orbital Radar**. A rota `/` abre esse layout por padrão.
+
+Rotas de layout ainda disponíveis para comparação:
 
 ```txt
 /designs/mission-control
@@ -76,7 +78,7 @@ Rotas de layout disponíveis para escolher o visual final do dashboard:
 /designs/emergency-wall
 ```
 
-A cor primária do frontend é vermelho, alinhada ao tema de alerta de fogo/fumaça.
+A cor primária do frontend é vermelho, alinhada ao tema de alerta de fogo/fumaça. O Orbital Radar possui skeleton loading animado enquanto a telemetria é carregada.
 
 ## Rodar todas as verificações locais
 
