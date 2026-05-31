@@ -6,12 +6,12 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"lunar-dust-detector/backend/internal/database"
-	"lunar-dust-detector/backend/internal/routes"
+	"lunar-fire-watch/backend/internal/database"
+	"lunar-fire-watch/backend/internal/routes"
 )
 
 func main() {
-	dbPath := envOrDefault("LUNARFIRE_DB_PATH", envOrDefault("LUNARDUST_DB_PATH", "lunar_fire.db"))
+	dbPath := envOrDefault("LUNARFIRE_DB_PATH", "lunar_fire.db")
 	port := envOrDefault("PORT", "8080")
 	migrationsDir := envOrDefault("MIGRATIONS_DIR", database.MigrationsDir())
 	snapshotsDir := os.Getenv("SNAPSHOTS_DIR")

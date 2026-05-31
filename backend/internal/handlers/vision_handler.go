@@ -7,8 +7,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"lunar-dust-detector/backend/internal/models"
-	"lunar-dust-detector/backend/internal/services"
+	"lunar-fire-watch/backend/internal/models"
+	"lunar-fire-watch/backend/internal/services"
 )
 
 type VisionHandler struct {

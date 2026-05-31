@@ -1,4 +1,4 @@
-module lunar-dust-detector/backend
+module lunar-fire-watch/backend
 
 go 1.26.2
 

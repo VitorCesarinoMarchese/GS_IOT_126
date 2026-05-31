@@ -6,8 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"lunar-dust-detector/backend/internal/handlers"
-	"lunar-dust-detector/backend/internal/services"
+	"lunar-fire-watch/backend/internal/handlers"
+	"lunar-fire-watch/backend/internal/services"
 )
 
 type Options struct {

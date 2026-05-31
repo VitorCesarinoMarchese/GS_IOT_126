@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"lunar-dust-detector/backend/internal/models"
+	"lunar-fire-watch/backend/internal/models"
 )
 
 var ErrNotFound = errors.New("detection not found")

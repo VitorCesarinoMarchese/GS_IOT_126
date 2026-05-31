@@ -11,8 +11,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"lunar-dust-detector/backend/internal/database"
-	"lunar-dust-detector/backend/internal/routes"
+	"lunar-fire-watch/backend/internal/database"
+	"lunar-fire-watch/backend/internal/routes"
 )
 
 type detectionDTO struct {
