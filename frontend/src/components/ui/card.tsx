@@ -5,7 +5,7 @@ function cn(...classes: Array<string | undefined | false>) {
 }
 
 export function Card({ className, ...props }: PropsWithChildren<HTMLAttributes<HTMLDivElement>>) {
-  return <div className={cn('rounded-xl border border-slate-700/70 bg-slate-900/75 shadow-lg shadow-cyan-950/20', className)} {...props} />;
+  return <div className={cn('rounded-xl border border-slate-700/70 bg-slate-900/75 shadow-lg shadow-red-950/20', className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: PropsWithChildren<HTMLAttributes<HTMLDivElement>>) {
@@ -13,7 +13,7 @@ export function CardHeader({ className, ...props }: PropsWithChildren<HTMLAttrib
 }
 
 export function CardTitle({ className, ...props }: PropsWithChildren<HTMLAttributes<HTMLHeadingElement>>) {
-  return <h3 className={cn('text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200', className)} {...props} />;
+  return <h3 className={cn('text-sm font-semibold uppercase tracking-[0.18em] text-red-200', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: PropsWithChildren<HTMLAttributes<HTMLParagraphElement>>) {

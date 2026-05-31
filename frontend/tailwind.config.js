@@ -11,10 +11,11 @@ export default {
           100: '#e2e8f0'
         },
         mission: {
-          cyan: '#22d3ee',
-          amber: '#f59e0b',
+          primary: '#ef4444',
           red: '#ef4444',
-          green: '#22c55e'
+          amber: '#f59e0b',
+          green: '#22c55e',
+          smoke: '#94a3b8'
         }
       }
     }
